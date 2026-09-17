@@ -53,9 +53,28 @@ export async function fetchViaHttp(url) {
 // like a normal visitor would. One browser instance is reused across
 // calls within a process; only a lightweight page/context is opened and
 // closed per call.
+// Thrown when a problem genuinely has no HTML statement to scrape (e.g. its
+// page redirects straight to a PDF download). Callers should treat this as
+// a permanent, non-retryable outcome rather than a transient failure.
+export class NoHtmlStatementError extends Error {
+  constructor(message) {
+    super(message);
+    this.name = "NoHtmlStatementError";
+  }
+}
+
+// Long bulk-scrape runs can churn through thousands of contexts on one
+// browser instance; Playwright's driver-side bookkeeping for that many
+// context create/close cycles accumulates in the Node process's own heap
+// (distinct from Chromium's memory), eventually exhausting it. Recycling
+// the browser periodically bounds that growth.
+const MAX_CONTEXTS_PER_BROWSER = 200;
+
 let browserPromise = null;
+let contextsServed = 0;
 function getBrowser() {
   if (!browserPromise) {
+    contextsServed = 0;
     browserPromise = chromium.launch({ headless: true }).catch((err) => {
       browserPromise = null;
       throw err;
@@ -65,8 +84,19 @@ function getBrowser() {
 }
 
 export async function fetchViaBrowser(url, { waitForSelector } = {}) {
+  if (contextsServed >= MAX_CONTEXTS_PER_BROWSER) {
+    await closeBrowser();
+  }
   const browser = await getBrowser();
-  const context = await browser.newContext({ userAgent: BROWSER_HEADERS["User-Agent"] });
+  contextsServed += 1;
+  // Some problems (e.g. gym/PDF-only statements) make this URL trigger a
+  // file download instead of a page load. acceptDownloads: false makes
+  // Playwright cancel that download outright rather than leaving the
+  // context in a broken state that poisons the next call.
+  const context = await browser.newContext({
+    userAgent: BROWSER_HEADERS["User-Agent"],
+    acceptDownloads: false,
+  });
   try {
     const page = await context.newPage();
     await page.goto(url, { waitUntil: "domcontentloaded", timeout: 20_000 });
@@ -75,8 +105,18 @@ export async function fetchViaBrowser(url, { waitForSelector } = {}) {
       return await page.content();
     }
     return (await page.textContent("body")) ?? "";
+  } catch (err) {
+    if (err.message?.includes("Download is starting")) {
+      throw new NoHtmlStatementError(
+        "Page triggered a file download instead of HTML (likely a PDF-only statement)"
+      );
+    }
+    throw err;
   } finally {
-    await context.close();
+    // Best-effort: if the download already corrupted this context, closing
+    // it can itself throw — that must never mask the real error above or
+    // block the caller from moving on to the next problem.
+    await context.close().catch(() => {});
   }
 }
 

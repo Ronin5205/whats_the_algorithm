@@ -1,10 +1,15 @@
 import { getSupabase } from "../server/lib/supabaseClient.js";
-import { fetchViaHttp, fetchViaBrowser, closeBrowser } from "../server/lib/statementFetcher.js";
-import { scrapeStatement } from "../server/lib/statementFetcher.js";
+import {
+  fetchViaHttp,
+  fetchViaBrowser,
+  closeBrowser,
+  scrapeStatement,
+  NoHtmlStatementError,
+} from "../server/lib/statementFetcher.js";
 
 const TABLE = "problem_statements";
-const MIN_DELAY_MS = 3000;
-const JITTER_MS = 2000;
+const MIN_DELAY_MS = 2000;
+const JITTER_MS = 1000;
 const MAX_CONSECUTIVE_FAILURES = 8;
 
 const limitArg = process.argv.slice(2).find((a) => a.startsWith("--limit="));
@@ -64,6 +69,7 @@ async function main() {
   let consecutiveFailures = 0;
   let scraped = 0;
   let skipped = 0;
+  let unavailable = 0;
 
   for (let i = 0; i < toProcess.length; i++) {
     const { contestId, index } = toProcess[i];
@@ -90,14 +96,31 @@ async function main() {
       scraped += 1;
       consecutiveFailures = 0;
     } catch (err) {
-      consecutiveFailures += 1;
-      console.error(`${label} fail: ${err.message ?? err} (consecutive failures: ${consecutiveFailures})`);
-      if (consecutiveFailures >= MAX_CONSECUTIVE_FAILURES) {
-        console.error(
-          `Stopping after ${MAX_CONSECUTIVE_FAILURES} consecutive failures — likely blocked. ` +
-            "Re-run this script later to resume (already-stored problems are skipped)."
-        );
-        break;
+      if (err instanceof NoHtmlStatementError) {
+        // Permanent, not a block: record it so future runs skip it via the
+        // existing "already stored" check instead of re-triggering the
+        // same download every time.
+        const { error } = await supabase
+          .from(TABLE)
+          .upsert(
+            { contest_id: contestId, problem_index: index, statement_html: null, unavailable_reason: err.message },
+            { onConflict: "contest_id,problem_index" }
+          );
+        if (error) throw error;
+
+        console.log(`${label} skip (${err.message})`);
+        unavailable += 1;
+        consecutiveFailures = 0;
+      } else {
+        consecutiveFailures += 1;
+        console.error(`${label} fail: ${err.message ?? err} (consecutive failures: ${consecutiveFailures})`);
+        if (consecutiveFailures >= MAX_CONSECUTIVE_FAILURES) {
+          console.error(
+            `Stopping after ${MAX_CONSECUTIVE_FAILURES} consecutive failures — likely blocked. ` +
+              "Re-run this script later to resume (already-stored problems are skipped)."
+          );
+          break;
+        }
       }
     }
 
@@ -105,7 +128,9 @@ async function main() {
   }
 
   await closeBrowser();
-  console.log(`Done. Scraped ${scraped}, skipped ${skipped} (already stored).`);
+  console.log(
+    `Done. Scraped ${scraped}, skipped ${skipped} (already stored), ${unavailable} unavailable (no HTML statement).`
+  );
 }
 
 main()
