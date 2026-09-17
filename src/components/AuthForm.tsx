@@ -52,7 +52,7 @@ export function AuthForm({ mode }: Props) {
 
   return (
     <div className="mx-auto flex page-fill max-w-xl pr-5">
-      <div className="notebook-margin flex flex-1 flex-col justify-center gap-10 py-16 pl-8 sm:pl-10">
+      <div className="notebook-margin flex flex-1 flex-col justify-center gap-8 py-16 pl-8 sm:pl-10">
         <header className="space-y-3">
           <h1 className="text-3xl font-bold tracking-tight text-bright">
             {isSignup ? (
@@ -140,6 +140,14 @@ export function AuthForm({ mode }: Props) {
         {notice && (
           <p role="status" className="text-base text-accent">
             {notice}
+          </p>
+        )}
+
+        {!isSignup && (
+          <p className="text-sm text-sub">
+            <Link to="/forgot-password" className="text-iris underline-offset-4 hover:underline">
+              forgot your password?
+            </Link>
           </p>
         )}
 

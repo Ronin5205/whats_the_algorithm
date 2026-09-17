@@ -3,8 +3,10 @@ import type { ReactNode } from "react";
 import { AppShell } from "./components/AppShell";
 import { AuthProvider, useAuth } from "./lib/auth";
 import Dashboard from "./pages/Dashboard";
+import ForgotPassword from "./pages/ForgotPassword";
 import Login from "./pages/Login";
 import Quiz from "./pages/Quiz";
+import ResetPassword from "./pages/ResetPassword";
 import Signup from "./pages/Signup";
 
 /** Nothing on a protected page should render before the session is known. */
@@ -47,6 +49,17 @@ export default function App() {
                 </RedirectIfSignedIn>
               }
             />
+            <Route
+              path="/forgot-password"
+              element={
+                <RedirectIfSignedIn>
+                  <ForgotPassword />
+                </RedirectIfSignedIn>
+              }
+            />
+            {/* Not RedirectIfSignedIn: the recovery link deliberately arrives
+                with a session, and that session is what authorises the change. */}
+            <Route path="/reset-password" element={<ResetPassword />} />
             <Route
               path="/dashboard"
               element={

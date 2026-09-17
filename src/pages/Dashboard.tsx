@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Avatar } from "../components/Avatar";
+import { AvatarField } from "../components/AvatarField";
 import { DisplayNameField } from "../components/DisplayNameField";
 import { useAuth } from "../lib/auth";
 import { fetchRounds, fetchTagAccuracy, type Round, type TagAccuracy } from "../lib/history";
@@ -47,7 +47,7 @@ function TagRow({ tag, asked, correct }: TagAccuracy) {
 }
 
 export default function Dashboard() {
-  const { user, profile } = useAuth();
+  const { user } = useAuth();
   const [rounds, setRounds] = useState<Round[] | null>(null);
   const [tags, setTags] = useState<TagAccuracy[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -81,12 +81,12 @@ export default function Dashboard() {
 
   return (
     <div className="mx-auto max-w-2xl px-5 py-12 sm:px-8">
-      <header className="flex items-center gap-4">
-        {user && profile && <Avatar id={user.id} name={profile.display_name} />}
+      <header className="space-y-6">
         <div className="min-w-0">
           <DisplayNameField />
           <p className="truncate text-sm text-sub">{user?.email}</p>
         </div>
+        <AvatarField />
       </header>
 
       {error && (
