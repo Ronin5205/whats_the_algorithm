@@ -15,14 +15,17 @@ async function main() {
   const parser = parse(text, { columns: true, relax_quotes: false });
 
   let batch = [];
-  let inserted = 0;
+  let upserted = 0;
 
+  // Upsert rather than insert: re-running the formatter to repair how a
+  // statement or its samples were extracted has to be able to push the
+  // corrected rows over the existing ones without emptying the table first.
   async function flush() {
     if (batch.length === 0) return;
-    const { error } = await supabase.from(TABLE).insert(batch);
+    const { error } = await supabase.from(TABLE).upsert(batch, { onConflict: "id" });
     if (error) throw error;
-    inserted += batch.length;
-    console.log(`...inserted ${inserted} rows`);
+    upserted += batch.length;
+    console.log(`...upserted ${upserted} rows`);
     batch = [];
   }
 
@@ -45,7 +48,7 @@ async function main() {
   }
   await flush();
 
-  console.log(`Done. Inserted ${inserted} rows into "${TABLE}".`);
+  console.log(`Done. Upserted ${upserted} rows into "${TABLE}".`);
 }
 
 main().catch((err) => {
