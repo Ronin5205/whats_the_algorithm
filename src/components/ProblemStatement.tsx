@@ -2,22 +2,30 @@ import type { ReactNode } from "react";
 import type { Example, Problem } from "../lib/supabase";
 import { StatementText } from "./StatementText";
 
-function Section({ title, children }: { title: string; children: ReactNode }) {
+function Section({
+  title,
+  tone,
+  children,
+}: {
+  title: string;
+  tone: string;
+  children: ReactNode;
+}) {
   return (
-    <section className="space-y-2">
-      <h3 className="text-[11px] font-medium lowercase tracking-wide text-sub">{title}</h3>
+    <section className="space-y-3">
+      <h3 className={`text-xs font-medium lowercase tracking-wide ${tone}`}>{title}</h3>
       {children}
     </section>
   );
 }
 
-function SampleBlock({ label, value }: { label: string; value: string }) {
+function SampleBlock({ label, tone, value }: { label: string; tone: string; value: string }) {
   return (
     <div className="overflow-hidden rounded border border-line">
-      <div className="border-b border-line px-2.5 py-1 text-[10px] lowercase tracking-wide text-sub">
+      <div className={`border-b border-line px-3.5 py-1.5 text-[11px] lowercase tracking-wide ${tone}`}>
         {label}
       </div>
-      <pre className="overflow-x-auto px-2.5 py-2 font-mono text-xs leading-relaxed text-text">
+      <pre className="overflow-x-auto px-3.5 py-3 font-mono text-sm leading-relaxed text-text">
         {value}
       </pre>
     </div>
@@ -26,17 +34,20 @@ function SampleBlock({ label, value }: { label: string; value: string }) {
 
 function Sample({ example, index, count }: { example: Example; index: number; count: number }) {
   return (
-    <div className="space-y-1.5">
-      {count > 1 && <p className="text-[11px] text-sub">example {index + 1}</p>}
-      <div className="grid gap-2 sm:grid-cols-2">
-        <SampleBlock label="input" value={example.input} />
-        <SampleBlock label="output" value={example.output} />
+    <div className="space-y-2.5">
+      {count > 1 && <p className="text-xs text-sub">example {index + 1}</p>}
+      <div className="space-y-3">
+        <SampleBlock label="input" tone="text-iris" value={example.input} />
+        <SampleBlock label="output" tone="text-sand" value={example.output} />
       </div>
     </div>
   );
 }
 
 /**
+ * The problem narrative — title and statement prose only. The I/O contract
+ * lives in `ProblemIO` so the two can sit in separate notebook columns.
+ *
  * `statement` and the specs are plain text (paragraphs separated by blank
  * lines, with [formula:…]/[figure:…] tokens for Codeforces' image-rendered
  * math); `examples` is the jsonb [{input, output}] array from the scraper.
@@ -45,43 +56,50 @@ function Sample({ example, index, count }: { example: Example; index: number; co
  */
 export function ProblemStatement({ problem }: { problem: Problem }) {
   return (
-    <article className="space-y-5 text-sm text-text">
-      <header className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h2 className="font-mono text-base font-medium text-bright">{problem.title}</h2>
-        <p className="font-mono text-[11px] text-sub">
+    <article className="text-base text-text">
+      <header className="mb-8 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+        <h2 className="font-mono text-xl font-medium text-bright">{problem.title}</h2>
+        <p className="font-mono text-xs text-sand/80">
           {problem.time_limit} &middot; {problem.memory_limit}
         </p>
       </header>
 
-      <div className="prose-statement space-y-3 leading-relaxed">
+      <div className="prose-statement space-y-8 text-[1.0625rem] leading-8">
         <StatementText text={problem.statement} />
       </div>
+    </article>
+  );
+}
 
+/** Input spec, output spec and the sample cases — the problem's I/O contract. */
+export function ProblemIO({ problem }: { problem: Problem }) {
+  return (
+    <div className="space-y-8 text-base text-text">
       {problem.input_specification && (
-        <Section title="input">
-          <div className="prose-statement space-y-2 leading-relaxed">
+        <Section title="what you get" tone="text-iris">
+          <div className="prose-statement space-y-3 text-[1.0625rem] leading-8">
             <StatementText text={problem.input_specification} />
           </div>
         </Section>
       )}
 
       {problem.output_specification && (
-        <Section title="output">
-          <div className="prose-statement space-y-2 leading-relaxed">
+        <Section title="what to print" tone="text-sand">
+          <div className="prose-statement space-y-3 text-[1.0625rem] leading-8">
             <StatementText text={problem.output_specification} />
           </div>
         </Section>
       )}
 
       {problem.examples.length > 0 && (
-        <Section title={problem.examples.length > 1 ? "examples" : "example"}>
-          <div className="space-y-3">
+        <Section title="for instance" tone="text-plum">
+          <div className="space-y-5">
             {problem.examples.map((example, i) => (
               <Sample key={i} example={example} index={i} count={problem.examples.length} />
             ))}
           </div>
         </Section>
       )}
-    </article>
+    </div>
   );
 }

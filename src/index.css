@@ -16,6 +16,12 @@
   --color-ok: #8fb6a4;
   --color-err: #c98f7d;
 
+  /* Highlighter colours — desaturated enough to sit beside the sage accent
+     without any one of them grabbing the page. */
+  --color-sand: #c9ab7e;
+  --color-iris: #94a7cd;
+  --color-plum: #b697b5;
+
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
 }
@@ -42,6 +48,31 @@ body {
    inline formulas tower over the sentence they sit in. */
 .katex {
   font-size: 1.05em;
+}
+
+/* The margin rule down the left edge of the page. */
+.notebook-margin {
+  border-left: 2px solid color-mix(in oklab, var(--color-err) 40%, transparent);
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem) scale(0.98);
+  }
+}
+
+.pop-in {
+  animation: pop-in 160ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 *:focus-visible {

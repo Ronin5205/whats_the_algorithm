@@ -10,50 +10,53 @@ type Props = {
 
 export function StartScreen({ length, onLengthChange, onStart, loading, error }: Props) {
   return (
-    <div className="mx-auto flex min-h-dvh max-w-xl flex-col justify-center gap-10 px-5 py-12">
-      <header className="space-y-3">
-        <h1 className="text-2xl font-bold tracking-tight text-bright">
-          what&apos;s the <span className="text-accent">algorithm</span>?
-        </h1>
-        <p className="text-sm leading-relaxed text-sub">
-          Read a real Codeforces problem and guess the technique that solves it. Answers come from
-          the problem&apos;s own tags &mdash; the most specific one wins.
-        </p>
-      </header>
+    <div className="mx-auto flex min-h-dvh max-w-xl pr-5">
+      <div className="notebook-margin flex flex-1 flex-col justify-center gap-12 py-16 pl-8 sm:pl-10">
+        <header className="space-y-5">
+          <h1 className="text-3xl font-bold tracking-tight text-bright sm:text-4xl">
+            what&apos;s the <span className="text-accent">algorithm</span>?
+          </h1>
+          <p className="text-[1.0625rem] leading-8 text-sub">
+            Real Codeforces problems, one question each: what actually cracks it? The answer is
+            whatever the setters <span className="text-plum">tagged</span> it with &mdash; the most
+            specific tag wins.
+          </p>
+        </header>
 
-      <fieldset className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
-        <legend className="float-left mr-5 text-sub">questions</legend>
-        {ROUND_LENGTHS.map((option) => (
+        <fieldset className="flex flex-wrap items-center gap-x-7 gap-y-3 text-lg">
+          <legend className="float-left mr-7 text-base text-sub">how many?</legend>
+          {ROUND_LENGTHS.map((option) => (
+            <button
+              key={option}
+              type="button"
+              aria-pressed={option === length}
+              onClick={() => onLengthChange(option)}
+              className={`cursor-pointer transition active:scale-95 ${
+                option === length ? "text-accent" : "text-sub hover:text-text"
+              }`}
+            >
+              {option}
+            </button>
+          ))}
+        </fieldset>
+
+        <div>
           <button
-            key={option}
             type="button"
-            aria-pressed={option === length}
-            onClick={() => onLengthChange(option)}
-            className={`transition-colors ${
-              option === length ? "text-accent" : "text-sub hover:text-text"
-            }`}
+            onClick={onStart}
+            disabled={loading}
+            className="cursor-pointer rounded bg-surface px-8 py-3.5 text-base font-medium text-text transition hover:bg-accent hover:text-bg active:scale-[0.98] disabled:cursor-wait disabled:opacity-50 disabled:hover:bg-surface disabled:hover:text-text"
           >
-            {option}
+            {loading ? "digging some up\u2026" : "let\u2019s go"}
           </button>
-        ))}
-      </fieldset>
+        </div>
 
-      <div>
-        <button
-          type="button"
-          onClick={onStart}
-          disabled={loading}
-          className="rounded bg-surface px-6 py-2.5 text-sm font-medium text-text transition-colors hover:bg-accent hover:text-bg disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-surface disabled:hover:text-text"
-        >
-          {loading ? "loading\u2026" : "start"}
-        </button>
+        {error && (
+          <p role="alert" className="text-base text-err">
+            {error}
+          </p>
+        )}
       </div>
-
-      {error && (
-        <p role="alert" className="border-l-2 border-err pl-3 text-sm text-err">
-          {error}
-        </p>
-      )}
     </div>
   );
 }
