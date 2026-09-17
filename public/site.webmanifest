@@ -1,0 +1,17 @@
+{
+  "name": "What's the Algorithm?",
+  "short_name": "algorithm?",
+  "description": "Real Codeforces problems, one question each: what actually cracks it?",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#24262b",
+  "theme_color": "#24262b",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "type": "image/svg+xml",
+      "sizes": "any",
+      "purpose": "any"
+    }
+  ]
+}

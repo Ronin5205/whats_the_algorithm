@@ -1,4 +1,5 @@
 import { useEnterKey } from "../lib/hotkeys";
+import { SaveNote } from "./SaveNote";
 import { problemUrl, type Question } from "../lib/quiz";
 
 type Props = {
@@ -23,7 +24,7 @@ export function ResultScreen({ questions, answers, onRestart }: Props) {
   useEnterKey(onRestart);
 
   return (
-    <div className="mx-auto flex min-h-dvh max-w-2xl pr-5">
+    <div className="mx-auto flex page-fill max-w-2xl pr-5">
       <div className="notebook-margin flex-1 space-y-10 py-14 pl-8 sm:pl-10">
         <header className="space-y-2">
           <div className="flex items-baseline gap-5">
@@ -74,6 +75,8 @@ export function ResultScreen({ questions, answers, onRestart }: Props) {
           </button>
           <p className="font-mono text-xs text-sub/70">enter ↵</p>
         </div>
+
+        <SaveNote questions={questions} answers={answers} />
       </div>
     </div>
   );

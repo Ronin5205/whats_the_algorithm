@@ -10,7 +10,7 @@ type Props = {
 
 export function StartScreen({ length, onLengthChange, onStart, loading, error }: Props) {
   return (
-    <div className="mx-auto flex min-h-dvh max-w-xl pr-5">
+    <div className="mx-auto flex page-fill max-w-xl pr-5">
       <div className="notebook-margin flex flex-1 flex-col justify-center gap-12 py-16 pl-8 sm:pl-10">
         <header className="space-y-5">
           <h1 className="text-3xl font-bold tracking-tight text-bright sm:text-4xl">

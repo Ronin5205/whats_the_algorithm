@@ -50,6 +50,12 @@ body {
   font-size: 1.05em;
 }
 
+/* A screen that fills what is left of the viewport under the AppShell header,
+   so centred content isn't pushed into a scrollbar by the header's height. */
+.page-fill {
+  min-height: calc(100dvh - 3.75rem);
+}
+
 /* The margin rule down the left edge of the page. */
 .notebook-margin {
   border-left: 2px solid color-mix(in oklab, var(--color-err) 40%, transparent);

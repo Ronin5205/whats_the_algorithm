@@ -11,8 +11,12 @@ if (!url || !key) {
   );
 }
 
-/** Read-only browser client. `public.problems` exposes a "Public read access" policy. */
-export const supabase = createClient(url, key, { auth: { persistSession: false } });
+/**
+ * Browser client. `public.problems` is readable by `anon` ("Public read access"),
+ * so the quiz works signed out; the session is persisted to localStorage so a
+ * signed-in user stays signed in across reloads.
+ */
+export const supabase = createClient(url, key);
 
 export type Example = { input: string; output: string };
 
