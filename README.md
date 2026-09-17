@@ -1,18 +1,38 @@
-# whats_the_algorithm
+# what's the algorithm?
 
-A Codeforces problem-statement scraper that archives problem statements into
-Supabase for personal use.
+A quiz on real Codeforces problems: read the statement, guess what actually
+cracks it. The answer is whatever the setters tagged it with — most specific tag
+wins.
 
-See [`scripts/README.md`](scripts/README.md) for how to run it, and
-[`DEPLOYMENT.md`](DEPLOYMENT.md) for shipping the quiz app.
+React + Vite + Tailwind on the front, Supabase (Postgres, Auth, Storage) behind
+it. The quiz works signed out; an account only exists so your rounds are kept.
 
-## Setup
+## Running it
 
-1. `npm install` (also downloads the Playwright Chromium browser via `postinstall`).
-2. Create a Supabase project, then apply the schema:
-   ```bash
-   supabase link --project-ref <your-project-ref>
-   supabase db push --linked
-   ```
-3. Copy `.env.example` to `.env` and fill in `SUPABASE_URL` / `SUPABASE_SECRET_KEY`
-   (Project Settings → API — use the **secret** key, not publishable).
+```bash
+npm install
+cp .env.example .env    # fill in VITE_SUPABASE_URL + VITE_SUPABASE_PUBLISHABLE_KEY
+npm run dev
+```
+
+The database schema lives in `supabase/migrations/`; apply it with
+`supabase db push` against a linked project. The problem set is loaded
+separately — see below.
+
+## Layout
+
+| Path | What's in it |
+| --- | --- |
+| `src/` | The quiz app: pages, components, Supabase and auth helpers. |
+| `supabase/migrations/` | Schema, RLS policies, the avatars bucket. |
+| `scripts/` | Scraping and importing Codeforces problems. Local only. |
+| `server/` | Server-side Supabase client used by those scripts. |
+
+## More
+
+- [`DEPLOYMENT.md`](DEPLOYMENT.md) — shipping it, and the Supabase settings that
+  aren't in version control.
+- [`scripts/README.md`](scripts/README.md) — filling the database with problems.
+
+Problem text is Codeforces' and copyrighted. Keep this personal; don't
+republish the archive.
