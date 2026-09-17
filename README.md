@@ -3,7 +3,8 @@
 A Codeforces problem-statement scraper that archives problem statements into
 Supabase for personal use.
 
-See [`scripts/README.md`](scripts/README.md) for how to run it.
+See [`scripts/README.md`](scripts/README.md) for how to run it, and
+[`DEPLOYMENT.md`](DEPLOYMENT.md) for shipping the quiz app.
 
 ## Setup
 
