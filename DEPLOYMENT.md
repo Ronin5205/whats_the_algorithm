@@ -8,12 +8,30 @@ The `scripts/` and `server/` directories are **not** part of the deployment.
 They are local tooling for scraping and importing problems and need the secret
 key, which must never reach a browser build.
 
+**Stack: Vercel (hosting) + Supabase (db, auth, storage).** Do the sections in
+order — each one depends on the last:
+
+1. [Environment variables](#1-environment-variables) — get your Supabase keys.
+2. [Supabase project](#2-supabase-project) — push schema, load data, configure
+   auth + [email](#email-smtp--templates).
+3. [Build](#3-build) — point Vercel at the repo.
+4. [SPA fallback](#4-spa-fallback-required) — already done (`vercel.json`),
+   just confirm it's there.
+5. [Post-deploy checklist](#5-post-deploy-checklist) — run through it once,
+   for real, before calling it done.
+
 ---
 
 ## 1. Environment variables
 
 Copy `.env.example` to `.env` locally; set the same `VITE_`-prefixed pair in
-your host's build environment.
+Vercel too: **Project → Settings → Environment Variables** → add
+`VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` for the
+**Production** (and Preview, if you want previews to work against the same
+project) environment. Do not add `SUPABASE_SECRET_KEY` here — Vercel's build
+output is the static `dist/` bundle shipped to browsers, so anything without
+the `VITE_` prefix is simply unused at build time, but keeping secrets out of
+a browser-deploy's env vars is good hygiene regardless.
 
 | Variable | Where it's used | Notes |
 | --- | --- | --- |
@@ -80,12 +98,115 @@ Dashboard → **Authentication → Sign In / Providers**:
   shows "check your inbox" instead of signing the user straight in, which the UI
   already handles. Turn it off locally if you don't want to deal with email.
 
-### SMTP
+### Email (SMTP + templates)
 
-The built-in mailer is rate-limited to roughly **2 emails per hour** and is not
-usable in production — it will silently throttle confirmations and password
-resets. Configure a real SMTP provider under **Authentication → Emails** before
-you have real users.
+The built-in mailer is rate-limited to roughly **2 emails per hour**, sends
+from a shared Supabase address, and uses Supabase's default template. None of
+that is usable in production — configure this before you have real users.
+
+This repo already has branded templates in `supabase/templates/` and a wired-up
+`[auth.email]` block in `supabase/config.toml` (`supabase/config.toml:219`), but
+**that file only applies to the local CLI stack** (`supabase start`). Your
+hosted project reads its email config from the dashboard, not from
+`config.toml`. So you need to repeat the SMTP setup there, and copy the
+template HTML in by hand (or push it with the Management API — see step 4).
+
+**Step 1 — Pick an SMTP provider and verify your domain.**
+
+Any transactional-email provider works (Resend, Postmark, AWS SES,
+SendGrid, Brevo...). Pick one, add your sending domain, and add the DNS
+records it gives you (SPF `TXT`, DKIM `CNAME`/`TXT`, and ideally DMARC) at
+your domain registrar. Wait for the provider to show the domain as
+**verified** — sending from an unverified domain gets you spam-foldered or
+bounced. This step is the one that actually takes time (DNS propagation can
+be minutes to a few hours); do it first.
+
+**Step 2 — Get SMTP credentials from the provider.**
+
+You need: host, port (587 is standard), username, password, and the "from"
+address you'll send as (e.g. `noreply@yourdomain.com`). Save these somewhere —
+you'll paste them into the dashboard in step 3, and put them in `.env` for
+local dev (`SMTP_HOST`, `SMTP_USER`, `SMTP_PASSWORD` — see `.env.example`).
+
+**Step 3 — Turn on custom SMTP in the dashboard.**
+
+Dashboard → **Authentication → Sign In / Providers → SMTP Settings** (also
+reachable from **Authentication → Emails**):
+
+1. Toggle **Enable Custom SMTP** on.
+2. Fill in **Sender email** (the "from" address from step 2), **Sender name**
+   (e.g. `what's the algorithm?`), **Host**, **Port**, **Username**,
+   **Password**.
+3. Save. Supabase sends a test email on save — check it arrives and doesn't
+   land in spam.
+4. Dashboard → **Authentication → Rate Limits** → raise **Rate limit for
+   sending emails** above the default (it only exists to protect Supabase's
+   shared mailer; once you're on your own SMTP you can raise it well past
+   your expected signup volume, e.g. a few hundred per hour).
+
+**Step 4 — Upload the branded templates.**
+
+The six templates live in `supabase/templates/*.html` (confirmation,
+recovery, magic_link, invite, email_change, reauthentication). For each one:
+
+Dashboard → **Authentication → Emails → Email Templates** → pick the
+template → paste the matching file's contents into the **Message body**
+field (HTML) → set the **Subject** to match `supabase/config.toml`'s
+`[auth.email.template.<name>]` block → **Save**.
+
+| Template in dashboard | File | Subject |
+| --- | --- | --- |
+| Confirm signup | `confirmation.html` | Confirm your email |
+| Reset password | `recovery.html` | Reset your password |
+| Magic Link | `magic_link.html` | Your sign-in link |
+| Invite user | `invite.html` | You've been invited |
+| Change Email Address | `email_change.html` | Confirm your new email |
+| Reauthentication | `reauthentication.html` | Confirm it's you |
+
+Faster alternative for repeat deploys — push all six via the [Management
+API](https://supabase.com/docs/reference/api/introduction) instead of
+clicking through the dashboard each time:
+
+```bash
+export SUPABASE_ACCESS_TOKEN=<personal access token from dashboard/account>
+export PROJECT_REF=<your-project-ref>
+
+curl -X PATCH "https://api.supabase.com/v1/projects/$PROJECT_REF/config/auth" \
+  -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d @- <<'JSON'
+{
+  "mailer_subjects_confirmation": "Confirm your email",
+  "mailer_templates_confirmation_content": "<paste confirmation.html here>",
+  "mailer_subjects_recovery": "Reset your password",
+  "mailer_templates_recovery_content": "<paste recovery.html here>",
+  "mailer_subjects_magic_link": "Your sign-in link",
+  "mailer_templates_magic_link_content": "<paste magic_link.html here>",
+  "mailer_subjects_invite": "You've been invited",
+  "mailer_templates_invite_content": "<paste invite.html here>",
+  "mailer_subjects_email_change": "Confirm your new email",
+  "mailer_templates_email_change_content": "<paste email_change.html here>",
+  "mailer_subjects_reauthentication": "Confirm it's you",
+  "mailer_templates_reauthentication_content": "<paste reauthentication.html here>"
+}
+JSON
+```
+
+(A one-off `jq`/`node` script that reads each file from `supabase/templates/`
+and builds this payload is worth writing once your team does this more than
+twice.)
+
+**Step 5 — Verify.**
+
+1. Sign up with a real address you can check → confirmation email arrives
+   from your domain, styled like the site, within a few seconds.
+2. Trigger a password reset → same check.
+3. Check the raw headers of one email (e.g. "Show original" in Gmail) — SPF
+   and DKIM should both show `PASS`.
+
+If email isn't arriving, check Dashboard → **Logs → Auth Logs** for the send
+attempt before assuming it's a template or DNS problem — a bad SMTP
+credential shows up there as an explicit error.
 
 ---
 
@@ -100,10 +221,12 @@ npm run build          # tsc -b && vite build  ->  dist/
 Chromium build (~150 MB) needed only by the local scraper. Nothing in `dist/`
 uses it.
 
-Host settings:
+Vercel project settings (**Settings → Build & Development**):
 
+- Framework preset: **Vite**
 - Build command: `npm run build`
 - Output directory: `dist`
+- Install command: `npm ci --ignore-scripts`
 - Node: 20 or newer
 
 ---
@@ -115,10 +238,8 @@ are client-side routes with no file behind them. A host that serves `dist/`
 literally will 404 on a refresh or a direct link — including the one in the
 password-reset email. Every path must fall back to `index.html`.
 
-**Vercel** — `vercel.json`:
-```json
-{ "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }] }
-```
+**Vercel** — already handled: `vercel.json` at the repo root has the rewrite.
+Nothing to configure in the dashboard.
 
 **Netlify** — `public/_redirects`:
 ```

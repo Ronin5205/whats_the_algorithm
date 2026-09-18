@@ -22,6 +22,10 @@
   --color-iris: #94a7cd;
   --color-plum: #b697b5;
 
+  /* Initials sit on a generated colour that stays dark in both themes, so
+     their ink is fixed rather than following --color-bright. */
+  --color-avatar-ink: #e6e9ed;
+
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
 
@@ -30,8 +34,36 @@
   --header-h: 3.25rem;
 }
 
+/* Themes -------------------------------------------------------------------
+   The @theme block above is the dark palette and the default. Light is the
+   same palette re-pitched: one flat paper background, the same sage accent
+   darkened until it carries on it, and every mute still a mute of the text
+   colour -- so nothing below has to know which theme is on.
+
+   `data-theme` is written by the inline script in index.html before first
+   paint, and thereafter by src/lib/theme.ts. `:root[data-theme]` outranks the
+   `:root` that @theme emits, so the overrides land without !important. */
 :root {
   color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  --color-bg: #f7f6f2;
+  --color-surface: #efeee7;
+  --color-line: #dcdad1;
+  --color-sub: #6b7079;
+  --color-text: #3b3f45;
+  --color-bright: #1e2126;
+  --color-accent: #4f7a66;
+  --color-accent-soft: #4f7a6622;
+  --color-ok: #4f7a66;
+  --color-err: #a8563f;
+
+  --color-sand: #8a6a33;
+  --color-iris: #4a5f8f;
+  --color-plum: #7a5578;
+
+  color-scheme: light;
 }
 
 /* Scrollbars ---------------------------------------------------------------
@@ -96,6 +128,66 @@ body {
    inline formulas tower over the sentence they sit in. */
 .katex {
   font-size: 1.05em;
+}
+
+/* Syntax highlighting ------------------------------------------------------
+   highlight.js emits `hljs-*` classes and nothing else; its own stylesheets
+   ship a palette of their own, so none is imported and the tokens are painted
+   from the page's three highlighter colours instead. Only the scopes the C++
+   and Python grammars can produce are listed. Anything unclassed keeps the
+   surrounding text colour, which leaves punctuation and operators quiet and
+   lets the three that are coloured actually mean something. */
+.hljs code {
+  display: block;
+  tab-size: 4;
+}
+
+.hljs-comment,
+.hljs-quote {
+  color: var(--color-sub);
+  font-style: italic;
+}
+
+.hljs-keyword,
+.hljs-literal,
+.hljs-operator {
+  color: var(--color-plum);
+}
+
+.hljs-string,
+.hljs-meta .hljs-string {
+  color: var(--color-accent);
+}
+
+.hljs-number {
+  color: var(--color-sand);
+}
+
+/* Names: the thing being defined or called, plus C++ preprocessor lines and
+   Python decorators, which read as structure rather than as code. */
+.hljs-title,
+.hljs-title.class_,
+.hljs-title.function_,
+.hljs-meta,
+.hljs-attr {
+  color: var(--color-iris);
+}
+
+/* Types and library names sit one step back from the call sites above: they
+   are everywhere in C++ and would otherwise dominate the block. */
+.hljs-type,
+.hljs-built_in,
+.hljs-variable.language_ {
+  color: var(--color-iris);
+  opacity: 0.8;
+}
+
+/* Parameters, locals and the expressions inside an f-string are ordinary
+   code; naming them again would colour most of the block. */
+.hljs-params,
+.hljs-variable,
+.hljs-subst {
+  color: var(--color-text);
 }
 
 /* A screen that fills what is left of the viewport under the AppShell header,

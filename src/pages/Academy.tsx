@@ -11,6 +11,7 @@ import {
   type Article,
   type Language,
 } from "../lib/academy";
+import { CodeBlock } from "../components/CodeBlock";
 import { useAcademyProgress, type AcademyProgress } from "../lib/academy-progress";
 import { useHotkeys } from "../lib/hotkeys";
 import { useScrollTop } from "../lib/scroll";
@@ -193,9 +194,7 @@ function Example({
             </button>
           ))}
         </div>
-        <pre className="overflow-x-auto p-4 text-sm leading-6 text-text">
-          <code>{article.example.code[language]}</code>
-        </pre>
+        <CodeBlock code={article.example.code[language]} language={language} />
       </div>
 
       <p className="text-sm text-sub">

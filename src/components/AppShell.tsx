@@ -3,8 +3,38 @@ import { NavLink, useNavigate } from "react-router-dom";
 import type { ReactNode } from "react";
 import { useAuth } from "../lib/auth";
 import { useHotkeys } from "../lib/hotkeys";
+import { useTheme } from "../lib/theme";
 import { HotkeyHelp } from "./HotkeyHelp";
 import { Logo } from "./Logo";
+
+/**
+ * Shows the theme you would get by clicking, not the one you are in: a sun on
+ * the dark page, a moon on the light one -- which is the convention every
+ * other toggle follows, so the label says it too.
+ */
+function ThemeIcon({ theme }: { theme: "dark" | "light" }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      className="h-4 w-4"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.75}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden
+    >
+      {theme === "dark" ? (
+        <>
+          <circle cx="12" cy="12" r="4.25" />
+          <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" />
+        </>
+      ) : (
+        <path d="M20 14.2A8.2 8.2 0 0 1 9.8 4a8.2 8.2 0 1 0 10.2 10.2z" />
+      )}
+    </svg>
+  );
+}
 
 const link = ({ isActive }: { isActive: boolean }) =>
   `transition-colors ${isActive ? "text-accent" : "text-sub hover:text-text"}`;
@@ -20,6 +50,7 @@ const link = ({ isActive }: { isActive: boolean }) =>
 export function AppShell({ children }: { children: ReactNode }) {
   const { user, profile, signOut } = useAuth();
   const navigate = useNavigate();
+  const [theme, toggleTheme] = useTheme();
   const [helpOpen, setHelpOpen] = useState(false);
 
   async function handleSignOut() {
@@ -31,6 +62,13 @@ export function AppShell({ children }: { children: ReactNode }) {
     { keys: "?", label: "shortcuts", group: "everywhere", run: () => setHelpOpen((open) => !open) },
     { keys: "g q", label: "go to the quiz", group: "everywhere", run: () => navigate("/") },
     { keys: "g a", label: "go to the academy", group: "everywhere", run: () => navigate("/academy") },
+    {
+      keys: "g l",
+      label: "go to the leaderboard",
+      group: "everywhere",
+      run: () => navigate("/leaderboard"),
+      enabled: Boolean(user),
+    },
     {
       keys: "g d",
       label: "go to your dashboard",
@@ -70,13 +108,27 @@ export function AppShell({ children }: { children: ReactNode }) {
             academy
           </NavLink>
           {user && (
-            <NavLink to="/dashboard" className={link}>
-              dashboard
-            </NavLink>
+            <>
+              <NavLink to="/leaderboard" className={link}>
+                leaderboard
+              </NavLink>
+              <NavLink to="/dashboard" className={link}>
+                dashboard
+              </NavLink>
+            </>
           )}
         </nav>
 
         <div className="ml-auto flex items-center gap-5">
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={`switch to the ${theme === "dark" ? "light" : "dark"} theme`}
+            title={`switch to the ${theme === "dark" ? "light" : "dark"} theme`}
+            className="cursor-pointer text-sub transition-colors hover:text-accent"
+          >
+            <ThemeIcon theme={theme} />
+          </button>
           <button
             type="button"
             onClick={() => setHelpOpen(true)}

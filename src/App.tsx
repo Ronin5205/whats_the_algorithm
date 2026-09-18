@@ -6,6 +6,7 @@ import { AuthProvider, useAuth } from "./lib/auth";
 import { HotkeyProvider } from "./lib/hotkeys";
 import Dashboard from "./pages/Dashboard";
 import ForgotPassword from "./pages/ForgotPassword";
+import Leaderboard from "./pages/Leaderboard";
 import Login from "./pages/Login";
 import Quiz from "./pages/Quiz";
 import ResetPassword from "./pages/ResetPassword";
@@ -65,6 +66,14 @@ export default function App() {
               {/* Not RedirectIfSignedIn: the recovery link deliberately arrives
                   with a session, and that session is what authorises the change. */}
               <Route path="/reset-password" element={<ResetPassword />} />
+              <Route
+                path="/leaderboard"
+                element={
+                  <RequireAuth>
+                    <Leaderboard />
+                  </RequireAuth>
+                }
+              />
               <Route
                 path="/dashboard"
                 element={

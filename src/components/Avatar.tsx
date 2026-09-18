@@ -32,7 +32,9 @@ export function Avatar({ id, name, url, size = 44 }: Props) {
   }
 
   // Fixed lightness/saturation keeps every generated colour inside the muted
-  // range the rest of the palette lives in.
+  // range the rest of the palette lives in. It stays dark under the light
+  // theme too -- a coloured badge, like every other avatar mark -- which is
+  // why the initials use --color-avatar-ink rather than the page's text.
   const background = `hsl(${hue(id)} 22% 32%)`;
 
   return (
@@ -50,7 +52,7 @@ export function Avatar({ id, name, url, size = 44 }: Props) {
         y="22"
         textAnchor="middle"
         dominantBaseline="central"
-        fill="var(--color-bright)"
+        fill="var(--color-avatar-ink)"
         fontFamily="var(--font-mono)"
         fontSize="17"
         fontWeight="500"
