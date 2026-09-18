@@ -8,10 +8,10 @@ import type { Article } from "./academy";
 export const ARTICLES: readonly Article[] = [
   {
     tag: "greedy",
-    blurb: "Take the locally best option and never look back — when you can prove that is enough.",
+     blurb: "Grab the choice that looks best right now — just make sure you can prove it works.",
     idea: [
-      "A greedy algorithm builds an answer one irrevocable decision at a time, always taking whatever looks best right now. It is the cheapest thing that can possibly work, which is why it is the most common tag on Codeforces and also the most commonly wrong guess.",
-      "The whole difficulty is the proof. A greedy is correct when the problem admits an exchange argument: given any optimal answer, you can swap its first decision for the greedy one without making it worse. If you cannot sketch that swap, you probably need dp instead.",
+      "A greedy algorithm builds an answer one final decision at a time, always taking whatever looks best right now. It is the cheapest thing that can possibly work, which is why it is the most common tag on Codeforces and also the most commonly wrong guess.",
+      "The tricky part is the proof. A greedy is correct when the problem admits a swap argument: given any best answer, you can swap its first decision for the greedy one without making it worse. If you cannot explain that swap, it is probably a dp problem.",
     ],
     spot: [
       "Asks for a minimum or a maximum, not a count.",
@@ -19,9 +19,9 @@ export const ARTICLES: readonly Article[] = [
       "n is 1e5 or more, so anything exponential is out.",
     ],
     example: {
-      title: "Maximum non-overlapping intervals",
+      title: "Maximum intervals that do not overlap",
       explain:
-        "Sort by right endpoint and keep any interval that starts after the last one you kept. The exchange argument: an optimal solution's first interval can be replaced by the earliest-ending one, which leaves at least as much room for everything after it.",
+        "Sort by right endpoint and keep any interval that starts after the last one you kept. The swap argument: an best solution's first interval can be replaced by the earliest-ending one, which leaves at least as much room for everything after it.",
       code: {
         cpp: `int maxNonOverlapping(vector<pair<int, int>> a) {   // {left, right}
     sort(a.begin(), a.end(), [](auto& x, auto& y) {
@@ -51,10 +51,10 @@ export const ARTICLES: readonly Article[] = [
   },
   {
     tag: "math",
-    blurb: "The answer is a formula or an invariant; the coding is incidental.",
+     blurb: "A lot of these are really just number tricks, not big algorithms.",
     idea: [
-      "The math tag is the catch-all for problems whose difficulty lives in the derivation rather than the algorithm. You stare at the statement, find the closed form, and the implementation is three lines.",
-      "Typical content: parity and invariants, arithmetic series, modular arithmetic, gcd and lcm identities, simple counting. When a problem has n up to 1e18 and a one-number answer, it is almost always this.",
+      "The math tag is the catch-all for problems whose difficulty lives in the derivation rather than the algorithm. You look at the statement, spot the formula, and the code is tiny.",
+      "Typical content: parity and rule that stays the sames, arithmetic series, math with remainders, gcd and lcm identities, simple counting. When a problem has n up to 1e18 and a one-number answer, it is almost always this.",
     ],
     spot: [
       "Constraints are absurd — 1e18, or 1e5 test cases with O(1) expected per case.",
@@ -95,10 +95,10 @@ def sum_of_multiples(n, a, b):
   },
   {
     tag: "implementation",
-    blurb: "No trick at all — just do exactly what the statement says, carefully.",
+     blurb: "Nothing fancy here: read the statement, then code it carefully.",
     idea: [
       "An implementation problem tells you the algorithm. The work is translating a long statement into code without dropping a case, and keeping that code structured enough to debug under time pressure.",
-      "These reward the boring virtues: named helpers, one loop per concept, reading the statement twice before typing. The failure mode is never 'too slow', it is 'wrong answer on test 7'.",
+      "These reward boring good habits: helper functions, one loop at a time, and reading the statement twice. Usually you do not lose to speed; you lose to a bug.",
     ],
     spot: [
       "A long statement with numbered rules, or a process described step by step.",
@@ -146,10 +146,10 @@ def sum_of_multiples(n, a, b):
     ],
   },
   {
-    tag: "dp",
-    blurb: "Define a state, define a transition, and never recompute a subproblem twice.",
+    tag: "dynamic programming",
+     blurb: "Break the problem into smaller pieces and reuse answers instead of doing the same work again.",
     idea: [
-      "Dynamic programming applies when the answer decomposes into overlapping subproblems with optimal substructure. You pick a state — the smallest description of a partial solution that still determines the future — and a transition between states.",
+      "Dynamic programming applies when the answer decomposes into the same small problems repeating with best smaller answers. You pick a state — the smallest description of a partial solution that still determines the future — and a step between states.",
       "Solving a dp is two questions: what is the state, and in what order do states become known. Iterative tables and memoised recursion are the same algorithm; pick whichever makes the order obvious.",
     ],
     spot: [
@@ -186,7 +186,7 @@ def sum_of_multiples(n, a, b):
   },
   {
     tag: "constructive algorithms",
-    blurb: "Don't search for an answer — build one that is correct by construction.",
+     blurb: "Build a valid answer directly instead of hunting for one.",
     idea: [
       "You are asked to output any object with some property, or report that none exists. There is no optimisation and usually no search: you find a pattern, argue it always satisfies the constraints, and print it.",
       "The method is always the same: solve n = 1, 2, 3 by hand, notice the shape, guess the general rule, then hunt for the impossible cases — they are usually tiny n or a parity obstruction.",
@@ -197,7 +197,7 @@ def sum_of_multiples(n, a, b):
       "Small output and suspiciously little algorithmic machinery implied.",
     ],
     example: {
-      title: "A permutation whose adjacent differences are all distinct",
+      title: "A permutation with all different adjacent differences",
       explain:
         "Zig-zag between the ends: 1, n, 2, n-1, … The consecutive differences come out as n-1, n-2, n-3, … which are distinct by construction, so nothing needs checking.",
       code: {
@@ -231,10 +231,10 @@ def sum_of_multiples(n, a, b):
   },
   {
     tag: "data structures",
-    blurb: "The algorithm is obvious; answering the queries fast enough is the problem.",
+     blurb: "The idea is simple; the challenge is answering fast enough.",
     idea: [
       "This tag means the solution hangs on a structure supporting your operations in logarithmic time: a Fenwick tree, a segment tree, a heap, a balanced set, a sparse table.",
-      "Pick by the operation pair. Prefix sums with point updates is a Fenwick tree. Range queries with range updates is a segment tree with lazy propagation. Static range minimum is a sparse table. 'The current smallest' is a priority queue.",
+      "Pick by the operation pair. Prefix sums with point updates is a Fenwick tree. Range queries with range updates is a segment tree with lazy propagation. Static range minimum is a sparse table. 'The current smallest' is a heap.",
     ],
     spot: [
       "q queries interleaved with updates, both up to 1e5 or 2e5.",
@@ -244,7 +244,7 @@ def sum_of_multiples(n, a, b):
     example: {
       title: "Fenwick tree — prefix sums with point updates",
       explain:
-        "Each index stores the sum of a block whose length is its lowest set bit, so a prefix walk touches one node per bit. Forty lines shorter than a segment tree and enough for most sum problems.",
+        "Each index stores the sum of a block whose length is its lowest 1 bit, so a prefix walk touches one node per bit. Forty lines shorter than a segment tree and enough for most sum problems.",
       code: {
         cpp: `struct Fenwick {
     vector<long long> t;
@@ -289,7 +289,7 @@ def sum_of_multiples(n, a, b):
   },
   {
     tag: "brute force",
-    blurb: "Enumerate everything. The constraints say you are allowed to.",
+     blurb: "Try everything, because the limits are small enough to allow it.",
     idea: [
       "Brute force means the search space is small enough to walk in full — all pairs, all subsets, all starting positions, all values of one parameter. The tag lands on a problem when noticing the space is small is the actual insight.",
       "Count the space before writing anything: n ≤ 20 suggests subsets (2^n), n ≤ 10 suggests permutations (n!), n ≤ 5000 suggests all pairs, and an answer bounded by 1e6 suggests iterating the answer itself.",
@@ -332,20 +332,20 @@ def sum_of_multiples(n, a, b):
   },
   {
     tag: "binary search",
-    blurb: "Halve a monotone search space — over an array, or over the answer itself.",
+     blurb: "Keep cutting the search space in half until the answer is pinned down.",
     idea: [
       "Binary search needs one thing: a predicate that reads false, false, …, true, true over the range you search. Then the boundary is findable in a logarithmic number of probes.",
-      "The interesting half is binary searching the answer. If 'can we achieve x?' is easier than 'what is the best x?', and achievability is monotone in x, search x and answer the easy question each time.",
+      "The interesting half is binary searching the answer. If 'can we achieve x?' is easier than 'what is the best x?', and achievability is one-direction in x, search x and answer the easy question each time.",
     ],
     spot: [
       "'Minimise the maximum' or 'maximise the minimum' — the giveaway phrasing.",
-      "A feasibility check that is an easy greedy or sweep.",
+      "A whether it works check that is an easy greedy or sweep.",
       "A sorted array plus queries asking where a value would sit.",
     ],
     example: {
       title: "Minimise the maximum load",
       explain:
-        "Split an array into k contiguous parts, minimising the largest part sum. Checking a candidate limit is one greedy pass, and feasibility only improves as the limit grows — exactly the monotone predicate binary search needs.",
+        "Split an array into k contiguous parts, minimising the largest part sum. Checking a candidate limit is one greedy pass, and whether it works only improves as the limit grows — exactly the one-direction predicate binary search needs.",
       code: {
         cpp: `bool fits(const vector<int>& a, int k, long long limit) {
     long long cur = 0; int parts = 1;
@@ -359,7 +359,7 @@ def sum_of_multiples(n, a, b):
 
 long long minMaxLoad(const vector<int>& a, int k) {
     long long lo = 0, hi = accumulate(a.begin(), a.end(), 0LL);
-    while (lo < hi) {                                  // lo ends on the first feasible limit
+    while (lo < hi) {                                  // lo ends on the first works limit
         long long mid = lo + (hi - lo) / 2;
         if (fits(a, k, mid)) hi = mid; else lo = mid + 1;
     }
@@ -378,7 +378,7 @@ long long minMaxLoad(const vector<int>& a, int k) {
 
 def min_max_load(a, k):
     lo, hi = 0, sum(a)
-    while lo < hi:                         # lo ends on the first feasible limit
+    while lo < hi:                         # lo ends on the first works limit
         mid = (lo + hi) // 2
         if fits(a, k, mid):
             hi = mid
@@ -390,38 +390,38 @@ def min_max_load(a, k):
     complexity: "O(n log S), where S is the width of the answer range.",
     pitfalls: [
       "An infinite loop from mid rounding down while you set lo = mid.",
-      "Searching a predicate that is not monotone — check the direction before trusting it.",
+      "Searching a predicate that is not one-direction — check the direction before trusting it.",
       "Floating-point binary search with an equality condition; iterate a fixed 100 times instead.",
     ],
   },
   {
     tag: "sortings",
-    blurb: "Put things in the right order and the problem falls apart.",
+     blurb: "Put things in the right order and a lot of problems get easier fast.",
     idea: [
-      "Sorting is rarely the point on its own; the tag marks problems where choosing the order is the insight. Sort by ratio, by deadline, by a difference of costs, or by a comparator derived from an exchange argument.",
+      "Sorting is rarely the point on its own; the tag marks problems where choosing the order is the insight. Sort by ratio, by deadline, by a difference of costs, or by a comparator derived from a swap argument.",
       "It also covers order-based reasoning generally: inversions, coordinate compression, and processing events in time order.",
     ],
     spot: [
       "Pairs of values where you must decide which to serve first.",
       "Coordinates up to 1e9 but only n of them — compress them.",
-      "The answer is invariant under permutation of the input, so you may as well sort it.",
+      "The answer is rule that stays the same under permutation of the input, so you may as well sort it.",
     ],
     example: {
-      title: "A comparator from an exchange argument",
+      title: "A comparator from a swap argument",
       explain:
-        "Ordering jobs to minimise total weighted completion time. Comparing two adjacent jobs shows i should precede j exactly when t_i * w_j < t_j * w_i, and that pairwise rule is a valid strict weak ordering — so sorting by it is optimal.",
+        "Ordering jobs to minimise total weighted completion time. Comparing two adjacent jobs shows i should precede j exactly when t_i * w_j < t_j * w_i, and that pairwise rule is a valid a compare rule that works — so sorting by it is best.",
       code: {
         cpp: `struct Job { long long t, w; };
 
 void scheduleOptimally(vector<Job>& jobs) {
     sort(jobs.begin(), jobs.end(), [](const Job& a, const Job& b) {
-        return a.t * b.w < b.t * a.w;                  // adjacent-swap argument
+        return a.t * b.w < b.t * a.w;                  // swap-neighbour argument
     });
 }`,
         python: `from functools import cmp_to_key
 
-def schedule_optimally(jobs):              # jobs: [(t, w), ...]
-    # i before j exactly when t_i * w_j < t_j * w_i -- an adjacent-swap argument.
+def schedule_bestly(jobs):              # jobs: [(t, w), ...]
+    # i before j exactly when t_i * w_j < t_j * w_i -- an swap-neighbour argument.
     jobs.sort(key=cmp_to_key(
         lambda a, b: a[0] * b[1] - b[0] * a[1]
     ))
@@ -430,17 +430,17 @@ def schedule_optimally(jobs):              # jobs: [(t, w), ...]
     },
     complexity: "O(n log n); counting sort gets O(n + V) when values are small.",
     pitfalls: [
-      "A comparator that is not a strict weak ordering — returning true for equal elements is undefined behaviour, and it really does crash.",
+      "A comparator that is not a a compare rule that works — returning true for equal elements is undefined behaviour, and it really does crash.",
       "Overflow inside the comparator; the products above need long long.",
       "Sorting pairs and forgetting ties then break by the second field.",
     ],
   },
   {
     tag: "graphs",
-    blurb: "Model the problem as vertices and edges, then run something standard on it.",
+     blurb: "Model the problem as points and links, then use a standard graph trick.",
     idea: [
-      "The general graph tag covers what is not specifically a tree, a flow, or a shortest path: connectivity, cycles, bipartiteness, topological order, strongly connected components.",
-      "Most of the difficulty is modelling. States become vertices and legal moves become edges; once the graph exists, the algorithm is off the shelf.",
+      "The general graph tag covers what is not specifically a tree, a flow, or a shortest path: connectivity, cycles, bipartiteness, topological order, strongly connected groups.",
+      "Most of the work is in modelling it. Once your states are vertices and your moves are edges, the graph algorithm is usually standard.",
     ],
     spot: [
       "Explicit edges in the input, or pairwise relations in words ('a must come before b').",
@@ -487,16 +487,16 @@ def topo_order(n, adj):
     },
     complexity: "O(n + m) time and memory for a traversal.",
     pitfalls: [
-      "Building an adjacency matrix when n is 1e5.",
+      "Building an matrix of neighbours when n is 1e5.",
       "Adding an undirected edge in one direction only.",
       "Assuming the graph is connected — loop over every vertex as a possible start.",
     ],
   },
   {
     tag: "dfs and similar",
-    blurb: "Walk the graph. Depth-first, breadth-first, flood fill — the traversal is the answer.",
+     blurb: "Walk through the graph or grid and see what you can reach.",
     idea: [
-      "Traversal problems ask what is reachable, how components split, or how far away things are in unweighted steps. DFS explores one branch to exhaustion; BFS explores by distance and therefore finds shortest paths when every edge costs one.",
+      "Traversal problems are about what you can reach, how the components split up, or how far things are in unweighted steps. DFS goes deep first; BFS goes by distance and finds shortest paths when every edge costs one.",
       "The same skeleton solves flood fill on grids, cycle detection, bipartite checking by 2-colouring, and computing entry/exit times for subtree reasoning.",
     ],
     spot: [
@@ -507,7 +507,7 @@ def topo_order(n, adj):
     example: {
       title: "BFS on a grid",
       explain:
-        "A queue plus a distance array. Because every move costs one, the first time BFS reaches a cell it has reached it optimally, so dist doubles as the visited marker.",
+        "A queue plus a distance array. Because every move costs one, the first time BFS reaches a cell it has reached it bestly, so dist doubles as the visited marker.",
       code: {
         cpp: `int shortestPath(const vector<string>& g, pair<int,int> s, pair<int,int> t) {
     int n = g.size(), m = g[0].size();
@@ -557,10 +557,10 @@ def shortest_path(g, start, target):
   },
   {
     tag: "trees",
-    blurb: "A connected graph with no cycles — which means unique paths and clean recursion.",
+     blurb: "Trees are nice because every path is unique, so DFS works cleanly.",
     idea: [
-      "In a tree there is exactly one path between any two vertices, and removing an edge splits it in two. That rigidity is what makes tree problems tractable: almost everything is a DFS that combines children's answers into a parent's.",
-      "Standard machinery: rooting the tree, subtree sizes, depths, lowest common ancestor by binary lifting, tree dp, rerooting when the answer is needed for every vertex as the root.",
+      "In a tree, there is exactly one path between any two vertices, and removing an edge splits the tree in two. That makes a lot of problems easier, because a DFS can just combine children answers into the parent.",
+      "Standard machinery: rooting the tree, subtree sizes, depths, lowest common ancestor by jumping by powers of two, tree dp, rerooting when the answer is needed for every vertex as the root.",
     ],
     spot: [
       "n vertices and exactly n-1 edges, stated as connected.",
@@ -604,20 +604,20 @@ def dfs(u, parent, adj, sz):
   },
   {
     tag: "number theory",
-    blurb: "Divisibility, primes, modular arithmetic — the integers and how they factor.",
+     blurb: "This is mostly about divisibility, primes, and remainders.",
     idea: [
-      "Number theory problems turn on the multiplicative structure of the integers: gcd, prime factorisation, divisors, modular inverses, Euler's totient, Fermat's little theorem.",
+      "Number theory problems turn on the multiplicative structure of the integers: gcd, prime factorisation, divisors, modular inverses, Euler's totient, the usual prime-mod trick.",
       "Two workhorses cover most of it. A sieve gives every prime (or smallest prime factor) up to 1e7, and modular exponentiation gives powers and inverses in logarithmic time.",
     ],
     spot: [
       "Divisibility, coprimality, or 'modulo 998244353' in the output line.",
       "Counting divisors, or anything about gcd of a set.",
-      "Values up to 1e6 with a per-value precomputation implied.",
+      "Values up to 1e6 with a per-value doing some work ahead of time implied.",
     ],
     example: {
       title: "Linear sieve and modular inverse",
       explain:
-        "The sieve records each number's smallest prime factor, which factorises any value below the limit in O(log n) afterwards. The inverse uses Fermat's little theorem, valid because a competitive modulus is prime.",
+        "The sieve records each number's smallest prime factor, which factorises any value below the limit in O(log n) afterwards. The inverse uses the usual prime-mod trick, valid because a competitive modulus is prime.",
       code: {
         cpp: `vector<int> spf;                                   // smallest prime factor
 
@@ -659,9 +659,9 @@ def inverse(a, p):
   },
   {
     tag: "combinatorics",
-    blurb: "Counting without enumerating: binomials, inclusion–exclusion, and bijections.",
+     blurb: "Count things without listing them one by one.",
     idea: [
-      "Combinatorics problems ask how many objects satisfy something, usually modulo a prime. The tools are factorials with modular inverses for binomial coefficients, inclusion–exclusion for overlapping conditions, and bijections that turn an awkward set into one you can already count.",
+      "Combinatorics problems ask how many objects satisfy something, usually modulo a prime. The tools are factorials with modular inverses for binomial coefficients, add and subtract overlaps for overlapping conditions, and bijections that turn an awkward set into one you can already count.",
       "Stars and bars, Catalan numbers, and derangements recur often enough to be worth recognising on sight.",
     ],
     spot: [
@@ -704,18 +704,18 @@ def choose(n, k, fact, inv, p):
     return fact[n] * inv[k] % p * inv[n - k] % p`,
       },
     },
-    complexity: "O(n) precomputation, O(1) per binomial coefficient.",
+    complexity: "O(n) doing some work ahead of time, O(1) per binomial coefficient.",
     pitfalls: [
       "Forgetting that C(n, k) is 0 outside the range — an unguarded index reads garbage.",
       "Precomputing to the wrong bound; n + m is often the real maximum.",
-      "Double counting in inclusion–exclusion by getting a sign wrong.",
+      "Double counting in add and subtract overlaps by getting a sign wrong.",
     ],
   },
   {
     tag: "strings",
-    blurb: "Text as data: prefixes, substrings, matching, and periodicity.",
+     blurb: "Treat text like data and use matching tricks to save time.",
     idea: [
-      "The string tag spans simple frequency counting through to pattern matching. The single most useful tool is the prefix function (KMP), which for every prefix gives the longest proper border — a prefix that is also a suffix.",
+      "The string tag spans simple frequency counting through to pattern matching. The single most useful tool is the prefix table (KMP), which for every prefix gives the longest a prefix that is also a suffix — a prefix that is also a suffix.",
       "Borders answer more than matching: they give a string's period, its repetitions, and the number of occurrences of a pattern in a text in linear time.",
     ],
     spot: [
@@ -726,7 +726,7 @@ def choose(n, k, fact, inv, p):
     example: {
       title: "Prefix function (KMP)",
       explain:
-        "pi[i] is the length of the longest proper border of s[0..i]. On a mismatch you fall back to a shorter border instead of restarting, which keeps the whole scan linear.",
+        "pi[i] is the length of the longest a prefix that is also a suffix of s[0..i]. On a mismatch you fall back to a shorter border instead of restarting, which keeps the whole scan linear.",
       code: {
         cpp: `vector<int> prefixFunction(const string& s) {
     vector<int> pi(s.size(), 0);
@@ -765,7 +765,7 @@ def choose(n, k, fact, inv, p):
   },
   {
     tag: "bitmasks",
-    blurb: "A small set as an integer: subsets become numbers, and dp gets a new dimension.",
+     blurb: "Use bits to represent small sets and subsets.",
     idea: [
       "When n is at most about 20, a subset of n items fits in one integer, and set operations become single instructions: union is |, intersection is &, membership is a shift and a test.",
       "This unlocks subset dp: dp over 2^n states where a state describes which items are already used. Travelling salesman, assignment problems and 'cover everything' problems all take this form.",
@@ -821,9 +821,9 @@ def choose(n, k, fact, inv, p):
   },
   {
     tag: "two pointers",
-    blurb: "Two indices sweeping in one direction, turning a quadratic scan into a linear one.",
+     blurb: "Move two indices forward together and turn a slow scan into a fast one.",
     idea: [
-      "When a window's validity is monotone — extending the right end can only make it worse, shrinking the left can only make it better — you never need to restart the left pointer. Both indices move forward only, so the total work is linear.",
+      "When a window's validity is one-direction — extending the right end can only make it worse, shrinking the left can only make it better — you never need to restart the left pointer. Both indices move forward only, so the total work is linear.",
       "The same idea powers merging two sorted arrays, finding pairs summing to a target in a sorted array, and counting subarrays with a bounded sum.",
     ],
     spot: [
@@ -859,14 +859,14 @@ def choose(n, k, fact, inv, p):
     },
     complexity: "O(n) after any sorting the problem needs.",
     pitfalls: [
-      "Using it when validity is not monotone — negative numbers break the window above.",
+      "Using it when validity is not one-direction — negative numbers break the window above.",
       "Letting l run past r and reading a negative-length window.",
       "Recomputing the window's aggregate from scratch inside the loop, which restores the quadratic cost.",
     ],
   },
   {
     tag: "geometry",
-    blurb: "Points, lines and polygons — and the arithmetic that keeps them exact.",
+     blurb: "Use points, lines, and cross products to keep everything exact.",
     idea: [
       "Computational geometry rests on the cross product. Its sign tells you whether a turn is left or right, which decides orientation, segment intersection, point-in-polygon and convex hull. Its magnitude is twice a triangle's area.",
       "The practical rule: keep everything in integers as long as you can. Cross products of integer coordinates are exact; the moment you divide, precision becomes a correctness problem.",
@@ -877,7 +877,7 @@ def choose(n, k, fact, inv, p):
       "Answers with a stated tolerance like 1e-6.",
     ],
     example: {
-      title: "Convex hull (Andrew's monotone chain)",
+      title: "Convex hull (Andrew's one-direction chain)",
       explain:
         "Sort the points, then build the lower and upper chains, popping any point that would make a non-left turn. The cross product does all the deciding, so integer coordinates stay exact throughout.",
       code: {
@@ -931,10 +931,10 @@ def convex_hull(points):
     ],
   },
   {
-    tag: "dsu",
-    blurb: "Disjoint set union: merge groups and ask whether two things are already together.",
+    tag: "disjoint set union",
+     blurb: "Merge groups and check whether two things are already in the same group.",
     idea: [
-      "A DSU maintains a partition under two operations: find the representative of an element's set, and union two sets. With path compression and union by size both cost effectively constant time.",
+      "A DSU maintains a partition under two operations: find the representative of an element's set, and union two sets. With flattening parent links and attaching smaller sets under larger ones both cost effectively constant time.",
       "It is the natural fit for incremental connectivity, Kruskal's minimum spanning tree, cycle detection while adding edges, and any 'these two are the same' constraint system.",
     ],
     spot: [
@@ -943,7 +943,7 @@ def convex_hull(points):
       "Minimum spanning tree.",
     ],
     example: {
-      title: "DSU with path compression and union by size",
+      title: "DSU with flattening parent links and attaching smaller sets under larger ones",
       explain:
         "parent[] doubles as the size store: a negative value marks a root and holds minus the set size. union returns false when both ends are already together, which is exactly the cycle test Kruskal needs.",
       code: {
@@ -988,7 +988,7 @@ def convex_hull(points):
         return -self.p[self.find(x)]`,
       },
     },
-    complexity: "Effectively O(1) amortised per operation (inverse Ackermann).",
+    complexity: "Effectively O(1) averaged per operation (inverse Ackermann).",
     pitfalls: [
       "Comparing p[a] == p[b] instead of find(a) == find(b).",
       "Union without size or rank, which degrades to a linked list and O(n) finds.",
@@ -997,7 +997,7 @@ def convex_hull(points):
   },
   {
     tag: "divide and conquer",
-    blurb: "Split in half, solve both halves, and pay attention to what crosses the middle.",
+     blurb: "Split the problem, solve both halves, then combine the results.",
     idea: [
       "Divide and conquer splits a problem into independent halves, solves them recursively, and then handles the interaction across the boundary. The cross-boundary step is where the real work lives.",
       "Merge sort counting inversions is the canonical example; closest pair of points, the divide-and-conquer dp optimisation, and CDQ divide and conquer for offline queries are the same shape.",
@@ -1057,20 +1057,20 @@ def convex_hull(points):
   },
   {
     tag: "games",
-    blurb: "Two players, perfect information, optimal play — who wins from this position?",
+     blurb: "Figure out who wins when both sides play perfectly.",
     idea: [
       "Impartial games are analysed by positions rather than moves. A position is losing (for the player to move) if every move leads to a winning position, and winning if some move leads to a losing one. That recursion is the whole theory for a single game.",
-      "For sums of independent games, Sprague–Grundy applies: each game has a Grundy number (the mex of its moves' Grundy numbers), and the sum is losing exactly when the xor of all of them is zero. Nim is the special case where a pile of size k has Grundy number k.",
+      "For sums of independent games, Sprague–Grundy applies: each game has a Grundy number (the smallest missing number of its moves' Grundy numbers), and the sum is losing exactly when the xor of all of them is zero. Nim is the special case where a pile of size k has Grundy number k.",
     ],
     spot: [
-      "'Alice and Bob take turns', 'both play optimally', 'who wins'.",
+      "'Alice and Bob take turns', 'both play bestly', 'who wins'.",
       "Piles, stones, or a token moving on a graph.",
       "Output is a name or 'First'/'Second', not a number.",
     ],
     example: {
       title: "Grundy numbers by brute force",
       explain:
-        "Compute the mex — the smallest non-negative integer missing from the set of reachable Grundy values. Once you have the table, the winner of a sum of games is decided by xoring their values.",
+        "Compute the smallest missing number — the smallest non-negative integer missing from the set of reachable Grundy values. Once you have the table, the winner of a sum of games is decided by xoring their values.",
       code: {
         cpp: `vector<int> grundy(int n, const vector<int>& moves) {   // subtract any move from a pile
     vector<int> g(n + 1, 0);
@@ -1078,9 +1078,9 @@ def convex_hull(points):
         set<int> reachable;
         for (int m : moves)
             if (i - m >= 0) reachable.insert(g[i - m]);
-        int mex = 0;
-        while (reachable.count(mex)) ++mex;
-        g[i] = mex;
+        int smallest missing number = 0;
+        while (reachable.count(smallest missing number)) ++smallest missing number;
+        g[i] = smallest missing number;
     }
     return g;                                          // xor over piles; 0 means the mover loses
 }`,
@@ -1088,10 +1088,10 @@ def convex_hull(points):
     g = [0] * (n + 1)
     for i in range(1, n + 1):
         reachable = {g[i - m] for m in moves if i - m >= 0}
-        mex = 0
-        while mex in reachable:
-            mex += 1
-        g[i] = mex
+        smallest missing number = 0
+        while smallest missing number in reachable:
+            smallest missing number += 1
+        g[i] = smallest missing number
     return g                               # xor over piles; 0 means the mover loses`,
       },
     },
@@ -1104,9 +1104,9 @@ def convex_hull(points):
   },
   {
     tag: "interactive",
-    blurb: "Your program talks to the judge, asks queries, and must flush after every one.",
+     blurb: "Talk to the judge by asking questions and reading the replies.",
     idea: [
-      "An interactive problem gives you a query budget instead of a fixed input. You print a question, read the answer, and adapt. The budget is the specification: roughly log2(n) queries means binary search, roughly 2n means something linear and clever.",
+      "An interactive problem gives you a limit on queries instead of a fixed input. You print a question, read the answer, and adapt. The budget is the specification: roughly log2(n) queries means binary search, roughly 2n means something linear and clever.",
       "The judge is adaptive in many problems — it may choose an answer consistent with everything it has said so far, so strategies that rely on a fixed hidden value can fail.",
     ],
     spot: [
@@ -1165,10 +1165,9 @@ def find_hidden(n):
   },
   {
     tag: "shortest paths",
-    blurb:
-      "Cheapest route through a weighted graph — Dijkstra, Bellman–Ford, Floyd–Warshall, 0-1 BFS.",
+     blurb: "Find the cheapest or shortest route through a graph.",
     idea: [
-      "Choose by the weights. Non-negative weights: Dijkstra with a priority queue. Negative weights: Bellman–Ford, which also detects negative cycles. All pairs with small n: Floyd–Warshall. Weights of only 0 and 1: a deque instead of a heap.",
+      "Choose by the weights. Non-negative weights: Dijkstra with a heap. Negative weights: Bellman–Ford, which also detects negative cycles. All pairs with small n: Floyd–Warshall. Weights of only 0 and 1: a deque instead of a heap.",
       "Many problems are shortest paths in disguise, over a graph whose vertices are states rather than places — (position, fuel), (cell, number of walls broken), (node, parity).",
     ],
     spot: [
@@ -1177,7 +1176,7 @@ def find_hidden(n):
       "n up to 500 with all-pairs questions — that is Floyd–Warshall's exact range.",
     ],
     example: {
-      title: "Dijkstra with a priority queue",
+      title: "Dijkstra with a heap",
       explain:
         "Pop the cheapest unfinished vertex, relax its edges. The stale-entry check is what lets you skip a decrease-key operation: outdated copies are simply discarded when popped.",
       code: {
@@ -1227,7 +1226,7 @@ def dijkstra(n, adj, src):                 # adj[u] = [(v, w), ...]
   },
   {
     tag: "probabilities",
-    blurb: "Expected values and chances — usually a dp over states, computed modulo a prime.",
+     blurb: "Work out chances and expected values.",
     idea: [
       "Almost every probability problem here is really linearity of expectation: the expected total is the sum of per-item probabilities, even when the items are dependent. That single fact collapses most statements into a one-line sum.",
       "When it does not, you write a dp over states where the value is an expectation, and solve backwards from the absorbing states. Probabilities are represented as p * q^-1 modulo a prime, not as doubles.",
@@ -1264,7 +1263,7 @@ def dijkstra(n, adj, src):                 # adj[u] = [(v, w), ...]
   },
   {
     tag: "hashing",
-    blurb: "Compress a string or a set into a number so comparisons become O(1).",
+     blurb: "Turn data into a short fingerprint so you can compare it quickly.",
     idea: [
       "A polynomial hash treats a string as a number in base b modulo a large prime. Precompute prefix hashes and any substring's hash is a subtraction and a multiplication — so equality of two substrings is a constant-time check.",
       "It is probabilistic. Collisions are unlikely with a large random modulus, and vanishingly unlikely with two independent moduli, which is what you use when a problem is known to be hack-prone.",
@@ -1307,7 +1306,7 @@ def dijkstra(n, adj, src):                 # adj[u] = [(v, w), ...]
         return (self.h[l + length] - self.h[l] * self.pw[length]) % self.M`,
       },
     },
-    complexity: "O(n) precomputation, O(1) per substring hash.",
+    complexity: "O(n) doing some work ahead of time, O(1) per substring hash.",
     pitfalls: [
       "A small or fixed modulus — anti-hash tests exist and will find it.",
       "Hashing with base smaller than the alphabet, which makes distinct strings collide by construction.",
@@ -1316,8 +1315,7 @@ def dijkstra(n, adj, src):                 # adj[u] = [(v, w), ...]
   },
   {
     tag: "flows",
-    blurb:
-      "Push as much as possible through a capacitated network — and read the answer off the cut.",
+     blurb: "Push as much as possible through a network with limits on each edge.",
     idea: [
       "Maximum flow sends as much as possible from a source to a sink without exceeding edge capacities. The max-flow min-cut theorem says the maximum equals the cheapest set of edges whose removal disconnects them, which is how flow solves problems that never mention flow.",
       "Dinic's algorithm is the practical choice: a BFS builds a level graph, then DFS pushes blocking flows along it. It is fast enough for the unit-capacity and bipartite cases that dominate contests.",
@@ -1394,7 +1392,7 @@ class Dinic:
   },
   {
     tag: "matrices",
-    blurb: "Linear algebra over a grid of numbers — usually to exponentiate a recurrence.",
+     blurb: "Use matrix tricks to handle repeats or steps.",
     idea: [
       "If a sequence's next term is a fixed linear combination of the previous k, one step is a matrix multiplication. Then n steps are that matrix to the n-th power, computable by binary exponentiation in logarithmic time.",
       "The tag also covers Gaussian elimination over the rationals or over GF(2), where xor-based linear bases solve 'maximum xor of a subset' style problems.",
@@ -1407,7 +1405,7 @@ class Dinic:
     example: {
       title: "Fibonacci by matrix power",
       explain:
-        "The 2x2 transition matrix advances the pair (F(n), F(n-1)) by one step. Raising it to the n-th power by repeated squaring gets F(n) in logarithmic time regardless of how large n is.",
+        "The 2x2 step matrix advances the pair (F(n), F(n-1)) by one step. Raising it to the n-th power by repeated squaring gets F(n) in logarithmic time regardless of how large n is.",
       code: {
         cpp: `using Mat = array<array<long long, 2>, 2>;
 
@@ -1421,7 +1419,7 @@ Mat mul(const Mat& a, const Mat& b, long long m) {
 }
 
 long long fib(long long n, long long m) {
-    Mat r{{{1, 0}, {0, 1}}}, b{{{1, 1}, {1, 0}}};      // identity, transition
+    Mat r{{{1, 0}, {0, 1}}}, b{{{1, 1}, {1, 0}}};      // identity, step
     for (; n; n >>= 1, b = mul(b, b, m))
         if (n & 1) r = mul(r, b, m);
     return r[0][1];
@@ -1433,7 +1431,7 @@ long long fib(long long n, long long m) {
 
 def fib(n, m):
     r = [[1, 0], [0, 1]]                   # identity
-    b = [[1, 1], [1, 0]]                   # transition
+    b = [[1, 1], [1, 0]]                   # step
     while n:
         if n & 1:
             r = mul(r, b, m)
@@ -1451,7 +1449,7 @@ def fib(n, m):
   },
   {
     tag: "graph matchings",
-    blurb: "Pair things up across two sides without reusing anyone.",
+     blurb: "Pair up vertices so every pair is allowed.",
     idea: [
       "A matching is a set of edges with no shared endpoints. In a bipartite graph the maximum matching is found by repeatedly looking for an augmenting path — a path that alternates between unused and used edges and starts and ends free; flipping it grows the matching by one.",
       "König's theorem links it to covers: in a bipartite graph the maximum matching equals the minimum vertex cover, and the maximum independent set is n minus that. Many problems ask for one and are solved by computing another.",
@@ -1518,8 +1516,8 @@ def max_matching(left_n, right_n, adj):
     ],
   },
   {
-    tag: "fft",
-    blurb: "Multiply polynomials — and therefore convolve sequences — in n log n.",
+    tag: "Fast Fourier Transform",
+     blurb: "Multiply or combine big sequences quickly.",
     idea: [
       "The Fast Fourier Transform evaluates a polynomial at the roots of unity, where multiplication is pointwise, then interpolates back. Any convolution — the product of two polynomials, counting pairs summing to each value, string matching with wildcards — becomes n log n instead of n^2.",
       "In competitive programming the modular variant (NTT) is preferred when the answer is taken modulo a friendly prime like 998244353, because it is exact where floating-point FFT is not.",
@@ -1597,7 +1595,7 @@ def fft(a, invert):
   },
   {
     tag: "string suffix structures",
-    blurb: "Suffix arrays, automata and tries — every substring, organised.",
+     blurb: "Use suffix arrays, automata, or trees to answer lots of substring questions fast.",
     idea: [
       "A suffix array is the sorted order of a string's suffixes; paired with the LCP array (longest common prefix of adjacent suffixes) it answers questions about all substrings at once — distinct substring counts, longest repeated substring, longest common substring of two strings.",
       "A suffix automaton is the other standard tool: a DAG whose paths are exactly the substrings, built in linear time, which makes occurrence counting and substring queries straightforward.",
@@ -1636,7 +1634,7 @@ def fft(a, invert):
   },
   {
     tag: "ternary search",
-    blurb: "Find the peak of a unimodal function by shrinking the interval from both ends.",
+     blurb: "Search for the best value when the function has one peak or one low point.",
     idea: [
       "When a function decreases then increases (or rises then falls) with a single turning point, comparing two interior points tells you which third of the interval cannot contain the optimum. Repeating shrinks the range geometrically.",
       "It works over reals with a fixed iteration count, and over integers by shrinking until a handful of candidates remain and checking them directly.",
@@ -1644,7 +1642,7 @@ def fft(a, invert):
     spot: [
       "'Minimise f(x)' where f is a sum of a decreasing and an increasing term.",
       "Physical setups: choose a meeting point, a speed, a split ratio.",
-      "A convex cost that binary search cannot handle because there is no monotone predicate.",
+      "A convex cost that binary search cannot handle because there is no one-direction predicate.",
     ],
     example: {
       title: "Ternary search over the reals",
@@ -1679,8 +1677,7 @@ def fft(a, invert):
   },
   {
     tag: "meet-in-the-middle",
-    blurb:
-      "Split the input in half, enumerate both halves, and join them — 2^(n/2) instead of 2^n.",
+     blurb: "Split the input in half, solve both sides, then glue them together.",
     idea: [
       "When n is around 40, enumerating all 2^n subsets is impossible but 2^20 per half is trivial. Enumerate each half separately, sort one side, and for each entry on the other side binary search the partner you need.",
       "The technique needs the objective to decompose additively across the split, which is why it shows up for subset sums, counting pairs with a target value, and bounded knapsacks with huge capacity.",
@@ -1747,11 +1744,10 @@ def closest_subset_sum(a, target):
     ],
   },
   {
-    tag: "2-sat",
-    blurb:
-      "Boolean constraints with two literals per clause — solvable in linear time via implications.",
+    tag: "two-sat",
+     blurb: "Handle yes/no constraints with two choices per clause.",
     idea: [
-      "Every clause (a ∨ b) is equivalent to two implications: ¬a ⇒ b and ¬b ⇒ a. Build the implication graph over 2n literals, find its strongly connected components, and the formula is satisfiable exactly when no variable shares a component with its own negation.",
+      "Every clause (a ∨ b) is equivalent to two implications: ¬a ⇒ b and ¬b ⇒ a. Build the implication graph over 2n literals, find its strongly connected groups, and the formula is satisfiable exactly when no variable shares a component with its own negation.",
       "An assignment falls out of the SCC condensation for free: set each variable true when its positive literal's component comes later in reverse topological order.",
     ],
     spot: [
@@ -1800,7 +1796,7 @@ def closest_subset_sum(a, target):
   },
   {
     tag: "expression parsing",
-    blurb: "Turn a string of operators and brackets into a value or a tree.",
+     blurb: "Turn a formula string into a tree or a value.",
     idea: [
       "Parsing is a grammar problem. The two standard approaches are recursive descent, where one function per precedence level calls the next, and the shunting-yard algorithm, which uses an operator stack to convert infix to postfix.",
       "Recursive descent is usually shorter to write under time pressure because the precedence table becomes the call structure, and it handles brackets by recursing on the sub-expression.",
@@ -1883,7 +1879,7 @@ long long expr() {
   },
   {
     tag: "chinese remainder theorem",
-    blurb: "Reassemble a number from its remainders modulo several coprime bases.",
+     blurb: "Rebuild a number from several remainders.",
     idea: [
       "Given x ≡ a1 (mod m1) and x ≡ a2 (mod m2) with m1 and m2 coprime, there is exactly one solution modulo m1 * m2, and it is constructible with the extended Euclidean algorithm.",
       "The general version drops coprimality: the system is solvable iff a1 ≡ a2 modulo gcd(m1, m2), and the combined modulus is the lcm. Contest problems usually need this general form.",
@@ -1939,7 +1935,7 @@ def crt(a1, m1, a2, m2):
   },
   {
     tag: "schedules",
-    blurb: "Order jobs in time under deadlines, durations and machine limits.",
+     blurb: "Order jobs by time limits and deadlines.",
     idea: [
       "Scheduling problems assign tasks to time slots subject to release times, deadlines and capacities. The classic results are greedy: earliest deadline first minimises lateness, and shortest processing time first minimises average completion time.",
       "When penalties are involved the usual pattern is a greedy sweep in deadline order backed by a heap: take everything, and when you overrun, drop the least valuable job taken so far.",
@@ -1952,7 +1948,7 @@ def crt(a1, m1, a2, m2):
     example: {
       title: "Maximise jobs finished before their deadlines",
       explain:
-        "Process in deadline order, taking every job; when the running time exceeds the current deadline, discard the longest job taken so far. The heap makes that regret step cheap and keeps the selection optimal.",
+        "Process in deadline order, taking every job; when the running time exceeds the current deadline, discard the longest job taken so far. The heap makes that regret step cheap and keeps the selection best.",
       code: {
         cpp: `int maxOnTime(vector<pair<int,int>> jobs) {        // {deadline, duration}
     sort(jobs.begin(), jobs.end());
@@ -1984,15 +1980,14 @@ def max_on_time(jobs):                     # [(deadline, duration), ...]
     },
     complexity: "O(n log n) — sort plus one heap operation per job.",
     pitfalls: [
-      "Sorting by duration instead of deadline, which breaks the exchange argument.",
+      "Sorting by duration instead of deadline, which breaks the swap argument.",
       "Idle time: some variants let you wait, and the greedy above assumes you never need to.",
       "Time overflowing int when durations sum past 2e9.",
     ],
   },
   {
     tag: "communication",
-    blurb:
-      "Rare Codeforces tag: protocol problems where two parties must agree with limited information.",
+     blurb: "These problems are about sending the right message with very little information.",
     idea: [
       "Communication problems ask how much information must be exchanged for two parties, each holding part of the input, to compute something jointly. On Codeforces the tag is vanishingly rare — fewer than a dozen problems carry it.",
       "In practice these appear as encode/decode pairs: one program turns the input into a bounded message, another reconstructs the answer from it alone. The design work is an encoding argument, close in spirit to constructive algorithms.",

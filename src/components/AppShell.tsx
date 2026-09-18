@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { useAuth } from "../lib/auth";
 import { useHotkeys } from "../lib/hotkeys";
 import { useTheme } from "../lib/theme";
+import { Credit } from "./Credit";
 import { HotkeyHelp } from "./HotkeyHelp";
 import { Logo } from "./Logo";
 
@@ -120,24 +121,27 @@ export function AppShell({ children }: { children: ReactNode }) {
         </nav>
 
         <div className="ml-auto flex items-center gap-5">
-          <button
-            type="button"
-            onClick={toggleTheme}
-            aria-label={`switch to the ${theme === "dark" ? "light" : "dark"} theme`}
-            title={`switch to the ${theme === "dark" ? "light" : "dark"} theme`}
-            className="cursor-pointer text-sub transition-colors hover:text-accent"
-          >
-            <ThemeIcon theme={theme} />
-          </button>
-          <button
-            type="button"
-            onClick={() => setHelpOpen(true)}
-            aria-label="keyboard shortcuts"
-            title="keyboard shortcuts"
-            className="hidden cursor-pointer rounded border border-line px-2 py-0.5 font-mono text-xs text-sub transition-colors hover:border-accent hover:text-accent sm:block"
-          >
-            ?
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={`switch to the ${theme === "dark" ? "light" : "dark"} theme`}
+              title={`switch to the ${theme === "dark" ? "light" : "dark"} theme`}
+              className="cursor-pointer text-sub transition-colors hover:text-accent"
+            >
+              <ThemeIcon theme={theme} />
+            </button>
+            <button
+              type="button"
+              onClick={() => setHelpOpen(true)}
+              aria-label="keyboard shortcuts"
+              title="keyboard shortcuts"
+              className="hidden cursor-pointer rounded border border-line px-2 py-0.5 font-mono text-xs text-sub transition-colors hover:border-accent hover:text-accent sm:block"
+            >
+              ?
+            </button>
+            <Credit />
+          </div>
           {user ? (
             <>
               <span className="hidden text-sub sm:inline">{profile?.display_name ?? "…"}</span>
