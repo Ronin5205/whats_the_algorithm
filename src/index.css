@@ -56,11 +56,6 @@ body {
   min-height: calc(100dvh - 3.75rem);
 }
 
-/* The margin rule down the left edge of the page. */
-.notebook-margin {
-  border-left: 2px solid color-mix(in oklab, var(--color-err) 40%, transparent);
-}
-
 @keyframes pop-in {
   from {
     opacity: 0;

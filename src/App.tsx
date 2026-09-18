@@ -1,6 +1,7 @@
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import type { ReactNode } from "react";
 import { AppShell } from "./components/AppShell";
+import Academy, { AcademyTag } from "./pages/Academy";
 import { AuthProvider, useAuth } from "./lib/auth";
 import Dashboard from "./pages/Dashboard";
 import ForgotPassword from "./pages/ForgotPassword";
@@ -33,6 +34,8 @@ export default function App() {
         <AppShell>
           <Routes>
             <Route path="/" element={<Quiz />} />
+            <Route path="/academy" element={<Academy />} />
+            <Route path="/academy/:slug" element={<AcademyTag />} />
             <Route
               path="/login"
               element={

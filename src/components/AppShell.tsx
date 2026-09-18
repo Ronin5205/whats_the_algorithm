@@ -21,7 +21,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="min-h-dvh">
-      <header className="mx-auto flex max-w-2xl items-center gap-6 px-5 py-4 text-sm sm:px-8">
+      <header className="mx-auto flex max-w-5xl items-center gap-6 px-5 py-4 text-sm sm:px-8">
         <NavLink to="/" className="flex items-center gap-2 text-accent" aria-label="Home">
           <Logo className="h-5 w-5" />
         </NavLink>
@@ -29,6 +29,9 @@ export function AppShell({ children }: { children: ReactNode }) {
         <nav className="flex items-center gap-5">
           <NavLink to="/" className={link} end>
             quiz
+          </NavLink>
+          <NavLink to="/academy" className={link}>
+            academy
           </NavLink>
           {user && (
             <NavLink to="/dashboard" className={link}>

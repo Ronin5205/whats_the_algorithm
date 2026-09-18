@@ -1,3 +1,5 @@
+import { Link } from "react-router-dom";
+import { tagSlug } from "../lib/academy";
 import { useEnterKey } from "../lib/hotkeys";
 import { SaveNote } from "./SaveNote";
 import { problemUrl, type Question } from "../lib/quiz";
@@ -56,7 +58,12 @@ export function ResultScreen({ questions, answers, onRestart }: Props) {
                     {question.problem.id}. {question.problem.title}
                   </a>
                   <p className="mt-1 text-sm text-sub">
-                    <span className={correct ? "text-ok" : "text-err"}>{question.answer}</span>
+                    <Link
+                      to={`/academy/${tagSlug(question.answer)}`}
+                      className={`underline-offset-4 hover:underline ${correct ? "text-ok" : "text-err"}`}
+                    >
+                      {question.answer}
+                    </Link>
                     {!correct && <> &middot; you said {given ?? "nothing"}</>}
                   </p>
                 </div>

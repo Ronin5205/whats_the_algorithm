@@ -38,8 +38,27 @@ export const TEMPLATES: readonly Template[] = [
   template("structures", "data structures", "when the trick is what you store it in", {
     include: ["data structures", "binary search", "two pointers", "sortings"],
   }),
+  template("strings", "strings", "hashing, suffix structures, parsing", {
+    include: ["strings", "string suffix structures", "hashing", "expression parsing"],
+  }),
+  template("geometry", "geometry", "shapes, angles, sweeps", {
+    include: ["geometry"],
+  }),
+  template("greedy", "greedy & constructive", "figure out the rule, then build it", {
+    include: ["greedy", "constructive algorithms"],
+  }),
+  template("games", "interactive & games", "adversaries, queries, forced wins", {
+    include: ["interactive", "games", "2-sat"],
+  }),
+  template("bitmasks", "bitmasks & brute force", "small states, exhaustive search", {
+    include: ["bitmasks", "brute force", "meet-in-the-middle"],
+  }),
+  template("flows", "flows & matchings", "max flow, min cut, bipartite matching", {
+    include: ["flows", "graph matchings"],
+  }),
   template("warmup", "warm-up", "rated 1200 and under", { ratingMax: 1200 }),
   template("deepend", "deep end", "rated 2100 and up", { ratingMin: 2100 }),
+  template("expert", "expert", "rated 2600 and up", { ratingMin: 2600 }),
 ];
 
 export const DEFAULT_TEMPLATE = TEMPLATES[0];
