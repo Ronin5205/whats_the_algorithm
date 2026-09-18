@@ -24,7 +24,7 @@
             </tr>
             <tr>
               <td style="padding:0 32px 32px 32px;">
-                <a href="{{ .ConfirmationURL }}" style="display:inline-block;background-color:#8fb6a4;color:#1a1c20;font-size:14px;font-weight:600;text-decoration:none;padding:12px 24px;border-radius:8px;">
+                <a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery&next=/reset-password" style="display:inline-block;background-color:#8fb6a4;color:#1a1c20;font-size:14px;font-weight:600;text-decoration:none;padding:12px 24px;border-radius:8px;">
                   Reset password
                 </a>
               </td>

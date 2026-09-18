@@ -85,11 +85,21 @@ is produced.
 
 Dashboard → **Authentication → URL Configuration**:
 
-- **Site URL** — your deployed origin, e.g. `https://example.com`.
+- **Site URL** — your deployed origin, e.g. `https://example.com`, with **no
+  trailing slash**. Every link in `supabase/templates/` is built from it
+  (`{{ .SiteURL }}/auth/confirm?...`), so a trailing slash produces a `//auth/confirm`
+  that 404s.
 - **Redirect URLs** — add `https://example.com/reset-password`. Without it the
   emailed reset link bounces to the Site URL and the user lands on a page that
   says the link expired. Add `http://localhost:5173/reset-password` too if you
   want reset to work in development.
+
+The templates deliberately point at **our own domain**, not at the Supabase
+project's `/auth/v1/verify` endpoint: a link whose host doesn't match the
+sending domain is what gets the mail spam-foldered. `/auth/confirm`
+(`src/pages/AuthConfirm.tsx`) redeems the `token_hash` with `verifyOtp` and then
+forwards to the link's `next` path. The two halves must stay in step — if you
+add a template, give it a `type` the page's `OTP_TYPES` list accepts.
 
 Dashboard → **Authentication → Sign In / Providers**:
 
