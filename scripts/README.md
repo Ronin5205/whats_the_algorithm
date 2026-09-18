@@ -59,3 +59,18 @@ Each line logged is one problem: `[123/11401] 1708/B ok|skip|fail`.
   roughly 2-8KB each).
 - This scrapes and stores Codeforces' copyrighted problem text for personal
   use in this quiz tool — keep it to that; don't republish the archive.
+
+## Problem ratings
+
+`import-ratings.mjs` fills `public.problems.rating` from the Codeforces
+`problemset.problems` API — one plain HTTPS call, no scraping, no browser:
+
+```bash
+npm run import-ratings
+```
+
+It needs the same `SUPABASE_URL` / `SUPABASE_SECRET_KEY` as the importer (the
+`rating` column has no write policy; only the service role can set it). Rows are
+matched on `id` = contest id + problem index (`1A`), so problems the archive was
+never scraped for are simply skipped, and unrated problems keep `rating = null`.
+Re-run it whenever new contests have been scraped — it's a plain overwrite.

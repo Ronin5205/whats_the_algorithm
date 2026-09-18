@@ -1,4 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
+import type { QuizFilters } from "./filters";
 
 const url = import.meta.env.VITE_SUPABASE_URL;
 const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
@@ -33,11 +34,62 @@ export type Problem = {
   examples: Example[];
   note: string;
   tags: string;
+  /** Codeforces difficulty; null for the problems Codeforces never rated. */
+  rating: number | null;
 };
 
-/** One round's worth of problems, sampled server-side (see random_quiz_problems). */
-export async function fetchRandomProblems(n: number): Promise<Problem[]> {
-  const { data, error } = await supabase.rpc("random_quiz_problems", { n });
+/** Enough of a problem to recognise it in the manual picker's result list. */
+export type ProblemSummary = Pick<
+  Problem,
+  "id" | "contest_id" | "problem_index" | "title" | "tags" | "rating"
+>;
+
+/**
+ * One round's worth of problems, sampled server-side (see quiz_problems), with
+ * problems the caller has already answered correctly coming last.
+ */
+export async function fetchQuizProblems(n: number, filters: QuizFilters): Promise<Problem[]> {
+  const { data, error } = await supabase.rpc("quiz_problems", {
+    n,
+    include_tags: filters.include,
+    exclude_tags: filters.exclude,
+    rating_min: filters.ratingMin,
+    rating_max: filters.ratingMax,
+  });
   if (error) throw new Error(`Could not load problems: ${error.message}`);
   return (data ?? []) as Problem[];
+}
+
+/** PostgREST reads `,` `(` `)` as `or()` syntax, and `%`/`_` as ilike wildcards. */
+function escapeSearch(query: string): string {
+  return query.replace(/[,()%_\\]/g, " ").trim();
+}
+
+/**
+ * Matches on problem id ("1A") or title, for the manual picker. Unquizzable
+ * problems are left out so you can't hand-pick one that the round would then
+ * silently drop.
+ */
+export async function searchProblems(query: string): Promise<ProblemSummary[]> {
+  const term = escapeSearch(query);
+  if (term === "") return [];
+  const { data, error } = await supabase
+    .from("problems")
+    .select("id, contest_id, problem_index, title, tags, rating")
+    .neq("tags", "")
+    .not("tags", "like", "%*special%")
+    .or(`id.ilike.%${term}%,title.ilike.%${term}%`)
+    .order("id")
+    .limit(8);
+  if (error) throw new Error(`Could not search problems: ${error.message}`);
+  return (data ?? []) as ProblemSummary[];
+}
+
+/** The full rows behind `QuizFilters.pinned`, in the order they were picked. */
+export async function fetchProblemsByIds(ids: string[]): Promise<Problem[]> {
+  if (ids.length === 0) return [];
+  const { data, error } = await supabase.from("problems").select("*").in("id", ids);
+  if (error) throw new Error(`Could not load your chosen problems: ${error.message}`);
+  const byId = new Map((data ?? []).map((problem) => [problem.id, problem as Problem]));
+  return ids.map((id) => byId.get(id)).filter((problem): problem is Problem => Boolean(problem));
 }

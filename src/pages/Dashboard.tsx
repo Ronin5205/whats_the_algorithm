@@ -3,7 +3,15 @@ import { Link } from "react-router-dom";
 import { AvatarField } from "../components/AvatarField";
 import { DisplayNameField } from "../components/DisplayNameField";
 import { useAuth } from "../lib/auth";
-import { fetchRounds, fetchTagAccuracy, type Round, type TagAccuracy } from "../lib/history";
+import { computeElo } from "../lib/elo";
+import {
+  fetchAnswerLog,
+  fetchRounds,
+  fetchTagAccuracy,
+  type AnswerLogEntry,
+  type Round,
+  type TagAccuracy,
+} from "../lib/history";
 
 /** Below this, one unlucky question would top the "weakest" list on its own. */
 const MIN_SAMPLE = 3;
@@ -14,7 +22,7 @@ function percent(correct: number, asked: number): number {
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div>
+    <div className="min-w-0">
       <p className="text-3xl font-bold text-accent">{value}</p>
       <p className="mt-1 text-sm text-sub">{label}</p>
     </div>
@@ -50,15 +58,17 @@ export default function Dashboard() {
   const { user } = useAuth();
   const [rounds, setRounds] = useState<Round[] | null>(null);
   const [tags, setTags] = useState<TagAccuracy[] | null>(null);
+  const [log, setLog] = useState<AnswerLogEntry[] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
-    Promise.all([fetchRounds(), fetchTagAccuracy()])
-      .then(([nextRounds, nextTags]) => {
+    Promise.all([fetchRounds(), fetchTagAccuracy(), fetchAnswerLog()])
+      .then(([nextRounds, nextTags, nextLog]) => {
         if (cancelled) return;
         setRounds(nextRounds);
         setTags(nextTags);
+        setLog(nextLog);
       })
       .catch((cause: unknown) => {
         if (!cancelled) setError(cause instanceof Error ? cause.message : String(cause));
@@ -68,8 +78,11 @@ export default function Dashboard() {
     };
   }, []);
 
-  const answered = rounds?.reduce((total, round) => total + round.length, 0) ?? 0;
-  const correct = rounds?.reduce((total, round) => total + round.score, 0) ?? 0;
+  // Counted from the answer log rather than the rounds, which fetchRounds caps
+  // at 20 -- these are lifetime totals.
+  const answered = log?.length ?? 0;
+  const correct = log?.filter((entry) => entry.correct).length ?? 0;
+  const elo = log === null ? null : computeElo(log);
 
   // Worst first — the point of the breakdown is what to go and study — but a
   // tag you have only seen once or twice is ranked below the well-sampled ones
@@ -95,9 +108,11 @@ export default function Dashboard() {
         </p>
       )}
 
-      <section className="mt-12 grid grid-cols-3 gap-6">
+      <section className="mt-12 grid grid-cols-2 gap-6 sm:grid-cols-4">
         <Stat label="rounds" value={String(rounds?.length ?? 0)} />
-        <Stat label="questions" value={String(answered)} />
+        <Stat label="guesses" value={String(answered)} />
+        {/* Elo needs at least one *rated* problem, so it can lag guesses. */}
+        <Stat label="elo" value={elo === null ? "—" : String(elo)} />
         <Stat label="accuracy" value={`${percent(correct, answered)}%`} />
       </section>
 

@@ -8,6 +8,12 @@ export type Round = {
   created_at: string;
 };
 
+/** One answer, oldest first, with the difficulty it was given against. */
+export type AnswerLogEntry = {
+  rating: number | null;
+  correct: boolean;
+};
+
 export type TagAccuracy = {
   tag: string;
   asked: number;
@@ -58,5 +64,20 @@ export async function fetchRounds(limit = 20): Promise<Round[]> {
 export async function fetchTagAccuracy(): Promise<TagAccuracy[]> {
   const { data, error } = await supabase.from("user_tag_accuracy").select("tag, asked, correct");
   if (error) throw new Error(`Could not load your tag breakdown: ${error.message}`);
+  return data ?? [];
+}
+
+/**
+ * Every answer the caller has ever given, oldest first -- the order matters,
+ * since computeElo folds over it. One row per question answered, which stays
+ * small for a single user.
+ */
+export async function fetchAnswerLog(): Promise<AnswerLogEntry[]> {
+  const { data, error } = await supabase
+    .from("user_answer_log")
+    .select("rating, correct")
+    .order("created_at", { ascending: true })
+    .order("id", { ascending: true });
+  if (error) throw new Error(`Could not load your guesses: ${error.message}`);
   return data ?? [];
 }

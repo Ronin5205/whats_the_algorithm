@@ -6,6 +6,7 @@
   "scripts": {
     "postinstall": "playwright install chromium",
     "bulk-scrape": "node --env-file-if-exists=.env scripts/bulk-scrape.mjs",
+    "import-ratings": "node --env-file-if-exists=.env scripts/import-ratings.mjs",
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview"

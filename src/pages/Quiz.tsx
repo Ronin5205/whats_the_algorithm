@@ -2,13 +2,19 @@ import { useState } from "react";
 import { QuestionCard } from "../components/QuestionCard";
 import { ResultScreen } from "../components/ResultScreen";
 import { StartScreen } from "../components/StartScreen";
-import { buildQuestions, type Question, type RoundLength } from "../lib/quiz";
-import { fetchRandomProblems } from "../lib/supabase";
+import { type QuizFilters } from "../lib/filters";
+import { buildQuestions, type Question } from "../lib/quiz";
+import { fetchProblemsByIds, fetchQuizProblems, type Problem } from "../lib/supabase";
+import { DEFAULT_TEMPLATE, type Template } from "../lib/templates";
 
 type Round = { questions: Question[]; answers: (string | null)[]; index: number };
 
+/** Server-side cap on one sample; see public.quiz_problems. */
+const MAX_SAMPLE = 50;
+
 export default function Quiz() {
-  const [length, setLength] = useState<RoundLength>(10);
+  const [filters, setFilters] = useState<QuizFilters>(DEFAULT_TEMPLATE.filters);
+  const [templateId, setTemplateId] = useState<string | null>(DEFAULT_TEMPLATE.id);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [round, setRound] = useState<Round | null>(null);
@@ -18,12 +24,25 @@ export default function Quiz() {
     setLoading(true);
     setError(null);
     try {
-      // Over-fetch slightly so the round still fills if a row fails the
-      // eligibility check that the RPC is already supposed to enforce.
-      const problems = await fetchRandomProblems(Math.min(length + 5, 50));
-      const questions = buildQuestions(problems, length);
-      if (questions.length < length) {
-        throw new Error(`Only ${questions.length} usable problems came back; try again.`);
+      // Hand-picked problems come first and don't count against the filters.
+      const pinned = await fetchProblemsByIds(filters.pinned);
+      const wanted = filters.length - pinned.length;
+      let sampled: Problem[] = [];
+      if (wanted > 0) {
+        // Over-fetch slightly so the round still fills if a row fails the
+        // eligibility check that the RPC is already supposed to enforce, or is
+        // already pinned.
+        sampled = await fetchQuizProblems(Math.min(wanted + 5, MAX_SAMPLE), filters);
+      }
+      const picked = new Set(pinned.map((problem) => problem.id));
+      const problems = [...pinned, ...sampled.filter((problem) => !picked.has(problem.id))];
+
+      // A round shorter than you asked for means the filtered pool is simply
+      // that small, so play it rather than refusing: the score is out of what
+      // you were actually asked.
+      const questions = buildQuestions(problems, filters.length);
+      if (questions.length === 0) {
+        throw new Error("Nothing matches those filters — try loosening them.");
       }
       setRound({ questions, answers: questions.map(() => null), index: 0 });
       setFinished(false);
@@ -32,6 +51,16 @@ export default function Quiz() {
     } finally {
       setLoading(false);
     }
+  }
+
+  function pickTemplate(template: Template) {
+    setTemplateId(template.id);
+    setFilters(template.filters);
+  }
+
+  function changeFilters(next: QuizFilters) {
+    setTemplateId(null); // it's your round now, not the template's
+    setFilters(next);
   }
 
   function select(option: string) {
@@ -57,8 +86,10 @@ export default function Quiz() {
   if (!round) {
     return (
       <StartScreen
-        length={length}
-        onLengthChange={setLength}
+        filters={filters}
+        templateId={templateId}
+        onPickTemplate={pickTemplate}
+        onFiltersChange={changeFilters}
         onStart={start}
         loading={loading}
         error={error}

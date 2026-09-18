@@ -2,8 +2,6 @@ import type { Problem } from "./supabase";
 import { TAG_PRIORITY, answerTag, isEligible, parseTags } from "./tags";
 
 export const OPTION_COUNT = 4;
-export const ROUND_LENGTHS = [5, 10, 20] as const;
-export type RoundLength = (typeof ROUND_LENGTHS)[number];
 
 export type Question = {
   problem: Problem;
@@ -35,6 +33,7 @@ function buildOptions(tags: string[], answer: string): string[] {
   return shuffle([answer, ...distractors]);
 }
 
+/** Up to `count` questions, in the order the problems came in. */
 export function buildQuestions(problems: Problem[], count: number): Question[] {
   const questions: Question[] = [];
   for (const problem of problems) {
