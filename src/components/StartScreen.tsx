@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useHotkeys } from "../lib/hotkeys";
 import {
   deleteCustomTemplate,
   isCustomTemplate,
@@ -33,6 +34,22 @@ export function StartScreen({
   const [newTemplateName, setNewTemplateName] = useState("");
 
   const allTemplates = [...TEMPLATES, ...customTemplates];
+
+  useHotkeys([
+    {
+      keys: "Enter",
+      label: loading ? "starting…" : "start the round",
+      group: "starting a round",
+      run: onStart,
+      enabled: !loading,
+    },
+    {
+      keys: "b",
+      label: building ? "close the round builder" : "build your own round",
+      group: "starting a round",
+      run: () => setBuilding((open) => !open),
+    },
+  ]);
 
   /** Selects the template, then drops straight into editing it. */
   function customize(template: Template) {
@@ -160,6 +177,7 @@ export function StartScreen({
             >
               {loading ? "digging some up…" : "let’s go"}
             </button>
+            <p className="font-mono text-xs text-sub/70">enter &crarr;</p>
             <p className="text-sm text-sub">
               {filters.length} questions &middot; {describeFilters(filters)}
             </p>

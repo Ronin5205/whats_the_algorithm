@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useState, type ReactNode } from "react";
-import { Link, useParams } from "react-router-dom";
+import { useCallback, useState, type ReactNode } from "react";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import {
   ACADEMY_INDEX,
   findArticle,
@@ -12,6 +12,8 @@ import {
   type Language,
 } from "../lib/academy";
 import { useAcademyProgress, type AcademyProgress } from "../lib/academy-progress";
+import { useHotkeys } from "../lib/hotkeys";
+import { useScrollTop } from "../lib/scroll";
 
 const LANGUAGE_KEY = "academy-language";
 
@@ -155,9 +157,15 @@ function Bullets({ items }: { items: readonly string[] }) {
 }
 
 /** Same algorithm, two languages; the prose above it describes both. */
-function Example({ article }: { article: Article }) {
-  const [language, setLanguage] = useLanguage();
-
+function Example({
+  article,
+  language,
+  setLanguage,
+}: {
+  article: Article;
+  language: Language;
+  setLanguage: (next: Language) => void;
+}) {
   return (
     <Section title={`example — ${article.example.title}`}>
       <p className="prose-statement max-w-3xl text-base leading-7 text-text">
@@ -198,13 +206,25 @@ function Example({ article }: { article: Article }) {
 }
 
 /** Mark-as-read plus where to go afterwards. */
-function Footer({ article, progress }: { article: Article; progress: AcademyProgress }) {
+function Footer({
+  article,
+  progress,
+  prev,
+  next,
+  onwards,
+}: {
+  article: Article;
+  progress: AcademyProgress;
+  prev: Article | null;
+  next: Article | null;
+  onwards: Article | null;
+}) {
   const { completed, canTrack, toggle, error } = progress;
-  const slug = tagSlug(article.tag);
   const done = completed.has(article.tag);
-  const { prev, next } = neighbours(slug);
-  const unread = nextUnread(slug, completed);
-  const onwards = unread ?? next;
+  // `onwards` is the next *unread* article when there is one, and simply the
+  // next one once everything is read; the label follows whichever it turned out
+  // to be rather than recomputing the search.
+  const unread = onwards !== null && !completed.has(onwards.tag);
 
   return (
     <div className="space-y-4 border-t border-line pt-6">
@@ -265,6 +285,48 @@ function Footer({ article, progress }: { article: Article; progress: AcademyProg
 
 function ArticleBody({ article, progress }: { article: Article; progress: AcademyProgress }) {
   const done = progress.completed.has(article.tag);
+  const navigate = useNavigate();
+  const [language, setLanguage] = useLanguage();
+  const slug = tagSlug(article.tag);
+  const { prev, next } = neighbours(slug);
+  const onwards = nextUnread(slug, progress.completed) ?? next;
+
+  useHotkeys([
+    {
+      keys: "m",
+      label: done ? "mark as unread" : "mark as read",
+      group: "this article",
+      run: () => void progress.toggle(article.tag),
+      enabled: progress.canTrack,
+    },
+    {
+      keys: "l",
+      label: `show the example in ${LANGUAGE_LABEL[language === "cpp" ? "python" : "cpp"]}`,
+      group: "this article",
+      run: () => setLanguage(language === "cpp" ? "python" : "cpp"),
+    },
+    {
+      keys: "n",
+      label: "next article",
+      group: "this article",
+      run: () => navigate(`/academy/${tagSlug(next!.tag)}`),
+      enabled: next !== null,
+    },
+    {
+      keys: "p",
+      label: "previous article",
+      group: "this article",
+      run: () => navigate(`/academy/${tagSlug(prev!.tag)}`),
+      enabled: prev !== null,
+    },
+    {
+      keys: "u",
+      label: "next one you have not read",
+      group: "this article",
+      run: () => navigate(`/academy/${tagSlug(onwards!.tag)}`),
+      enabled: onwards !== null,
+    },
+  ]);
 
   return (
     <div className="space-y-10">
@@ -293,7 +355,7 @@ function ArticleBody({ article, progress }: { article: Article; progress: Academ
             </div>
           </Section>
 
-          <Example article={article} />
+          <Example article={article} language={language} setLanguage={setLanguage} />
         </div>
 
         <aside className="space-y-10 lg:sticky lg:top-8">
@@ -306,7 +368,7 @@ function ArticleBody({ article, progress }: { article: Article; progress: Academ
         </aside>
       </div>
 
-      <Footer article={article} progress={progress} />
+      <Footer article={article} progress={progress} prev={prev} next={next} onwards={onwards} />
     </div>
   );
 }
@@ -318,9 +380,7 @@ export function AcademyTag() {
   const progress = useAcademyProgress();
 
   // A fresh article should start at the top, not wherever the last one was.
-  useEffect(() => {
-    window.scrollTo({ top: 0 });
-  }, [slug]);
+  useScrollTop(slug);
 
   return (
     <div className="mx-auto max-w-6xl px-5 py-14 sm:px-8">

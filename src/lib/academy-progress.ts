@@ -14,7 +14,7 @@ export async function fetchCompletedTags(): Promise<string[]> {
 
 export type AcademyProgress = {
   completed: ReadonlySet<string>;
-  /** Null until the first load finishes, or while signed out. */
+  /** True while the first load is in flight. Always false when signed out. */
   loading: boolean;
   /** False when nobody is signed in — there is nowhere to save progress to. */
   canTrack: boolean;
@@ -36,6 +36,7 @@ export function useAcademyProgress(): AcademyProgress {
   useEffect(() => {
     if (!user) {
       setCompleted(new Set());
+      setError(null);
       return;
     }
     let cancelled = false;
@@ -60,10 +61,17 @@ export function useAcademyProgress(): AcademyProgress {
       if (!user) return;
       const wasCompleted = completed.has(tag);
 
-      const next = new Set(completed);
-      if (wasCompleted) next.delete(tag);
-      else next.add(tag);
-      setCompleted(next);
+      // Functional updates throughout, so two toggles in flight at once each
+      // move their own tag instead of the second one restoring a snapshot
+      // taken before the first -- and so a rollback undoes one tag, not the set.
+      const apply = (add: boolean) => (current: ReadonlySet<string>) => {
+        const next = new Set(current);
+        if (add) next.add(tag);
+        else next.delete(tag);
+        return next;
+      };
+
+      setCompleted(apply(!wasCompleted));
       setError(null);
 
       const { error: writeError } = wasCompleted
@@ -71,7 +79,7 @@ export function useAcademyProgress(): AcademyProgress {
         : await supabase.from("academy_progress").insert({ user_id: user.id, tag });
 
       if (writeError) {
-        setCompleted(completed); // roll back to what the server still holds
+        setCompleted(apply(wasCompleted)); // put this tag back as the server has it
         setError(`Could not save that: ${writeError.message}`);
       }
     },

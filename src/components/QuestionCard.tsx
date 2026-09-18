@@ -1,5 +1,4 @@
-import { useEffect } from "react";
-import { useEnterKey } from "../lib/hotkeys";
+import { useHotkeys } from "../lib/hotkeys";
 import { problemUrl, type Question } from "../lib/quiz";
 import { ProblemIO, ProblemStatement } from "./ProblemStatement";
 import { StatementText } from "./StatementText";
@@ -29,22 +28,30 @@ export function QuestionCard({
   const answered = selected !== null;
   const correct = selected === answer;
 
-  useEnterKey(onNext, answered);
-
-  // Number keys pick an option, for as long as the question is still open.
-  useEffect(() => {
-    if (answered) return;
-    function onKeyDown(event: KeyboardEvent) {
-      if (event.metaKey || event.ctrlKey || event.altKey) return;
-      const pick = Number(event.key);
-      if (pick >= 1 && pick <= options.length) {
-        event.preventDefault();
-        onSelect(options[pick - 1]);
-      }
-    }
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [answered, options, onSelect]);
+  useHotkeys([
+    // Numbers answer while the question is open; enter moves on once it isn't.
+    ...options.map((option, position) => ({
+      keys: String(position + 1),
+      label: `answer "${option}"`,
+      group: "this question",
+      run: () => onSelect(option),
+      enabled: !answered,
+    })),
+    {
+      keys: "Enter",
+      label: isLast ? "see how you did" : "next question",
+      group: "this question",
+      run: onNext,
+      enabled: answered,
+    },
+    {
+      keys: "o",
+      label: "open this problem on codeforces",
+      group: "this question",
+      run: () => window.open(problemUrl(problem), "_blank", "noopener,noreferrer"),
+      enabled: answered,
+    },
+  ]);
 
   /** Slot at the head of each option: its number to press, then the verdict. */
   function optionMark(option: string, position: number): string {

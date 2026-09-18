@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { tagSlug } from "../lib/academy";
-import { useEnterKey } from "../lib/hotkeys";
+import { useHotkeys } from "../lib/hotkeys";
 import { SaveNote } from "./SaveNote";
 import { problemUrl, type Question } from "../lib/quiz";
 
@@ -23,7 +23,10 @@ export function ResultScreen({ questions, answers, onRestart }: Props) {
   const score = questions.filter((q, i) => answers[i] === q.answer).length;
   const percent = Math.round((score / questions.length) * 100);
 
-  useEnterKey(onRestart);
+  useHotkeys([
+    { keys: "Enter", label: "play another round", group: "your result", run: onRestart },
+    { keys: "r", label: "play another round", group: "your result", run: onRestart },
+  ]);
 
   return (
     <div className="mx-auto flex page-fill max-w-2xl pr-5">

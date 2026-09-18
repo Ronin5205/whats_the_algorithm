@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { QuestionCard } from "../components/QuestionCard";
 import { ResultScreen } from "../components/ResultScreen";
 import { StartScreen } from "../components/StartScreen";
 import { type QuizFilters } from "../lib/filters";
 import { buildQuestions, type Question } from "../lib/quiz";
+import { useScrollTop } from "../lib/scroll";
 import { fetchProblemsByIds, fetchQuizProblems, type Problem } from "../lib/supabase";
 import { DEFAULT_TEMPLATE, type Template } from "../lib/templates";
 
@@ -72,16 +73,18 @@ export default function Quiz() {
     });
   }
 
-  function next() {
-    setRound((current) => {
-      if (!current) return current;
-      if (current.index + 1 === current.questions.length) {
-        setFinished(true);
-        return current;
-      }
-      return { ...current, index: current.index + 1 };
-    });
-  }
+  // Deliberately not a functional update: a state updater must be pure, and
+  // finishing the round is a second piece of state to set. React double-invokes
+  // updaters in development, which made the old version set `finished` twice.
+  const next = useCallback(() => {
+    if (!round) return;
+    if (round.index + 1 === round.questions.length) setFinished(true);
+    else setRound({ ...round, index: round.index + 1 });
+  }, [round]);
+
+  // Each question replaces the page's content without a navigation, so nothing
+  // else would return the reader to the top of the statement.
+  useScrollTop(finished ? "result" : `${round?.questions[round.index]?.problem.id}`);
 
   if (!round) {
     return (

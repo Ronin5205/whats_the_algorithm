@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { AppShell } from "./components/AppShell";
 import Academy, { AcademyTag } from "./pages/Academy";
 import { AuthProvider, useAuth } from "./lib/auth";
+import { HotkeyProvider } from "./lib/hotkeys";
 import Dashboard from "./pages/Dashboard";
 import ForgotPassword from "./pages/ForgotPassword";
 import Login from "./pages/Login";
@@ -31,49 +32,51 @@ export default function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
-        <AppShell>
-          <Routes>
-            <Route path="/" element={<Quiz />} />
-            <Route path="/academy" element={<Academy />} />
-            <Route path="/academy/:slug" element={<AcademyTag />} />
-            <Route
-              path="/login"
-              element={
-                <RedirectIfSignedIn>
-                  <Login />
-                </RedirectIfSignedIn>
-              }
-            />
-            <Route
-              path="/signup"
-              element={
-                <RedirectIfSignedIn>
-                  <Signup />
-                </RedirectIfSignedIn>
-              }
-            />
-            <Route
-              path="/forgot-password"
-              element={
-                <RedirectIfSignedIn>
-                  <ForgotPassword />
-                </RedirectIfSignedIn>
-              }
-            />
-            {/* Not RedirectIfSignedIn: the recovery link deliberately arrives
-                with a session, and that session is what authorises the change. */}
-            <Route path="/reset-password" element={<ResetPassword />} />
-            <Route
-              path="/dashboard"
-              element={
-                <RequireAuth>
-                  <Dashboard />
-                </RequireAuth>
-              }
-            />
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
-        </AppShell>
+        <HotkeyProvider>
+          <AppShell>
+            <Routes>
+              <Route path="/" element={<Quiz />} />
+              <Route path="/academy" element={<Academy />} />
+              <Route path="/academy/:slug" element={<AcademyTag />} />
+              <Route
+                path="/login"
+                element={
+                  <RedirectIfSignedIn>
+                    <Login />
+                  </RedirectIfSignedIn>
+                }
+              />
+              <Route
+                path="/signup"
+                element={
+                  <RedirectIfSignedIn>
+                    <Signup />
+                  </RedirectIfSignedIn>
+                }
+              />
+              <Route
+                path="/forgot-password"
+                element={
+                  <RedirectIfSignedIn>
+                    <ForgotPassword />
+                  </RedirectIfSignedIn>
+                }
+              />
+              {/* Not RedirectIfSignedIn: the recovery link deliberately arrives
+                  with a session, and that session is what authorises the change. */}
+              <Route path="/reset-password" element={<ResetPassword />} />
+              <Route
+                path="/dashboard"
+                element={
+                  <RequireAuth>
+                    <Dashboard />
+                  </RequireAuth>
+                }
+              />
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          </AppShell>
+        </HotkeyProvider>
       </BrowserRouter>
     </AuthProvider>
   );
