@@ -46,6 +46,6 @@ export function buildQuestions(problems: Problem[], count: number): Question[] {
   return questions;
 }
 
-export function problemUrl(problem: Problem): string {
+export function problemUrl(problem: Pick<Problem, "contest_id" | "problem_index">): string {
   return `https://codeforces.com/problemset/problem/${problem.contest_id}/${problem.problem_index}`;
 }

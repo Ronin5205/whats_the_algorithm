@@ -6,7 +6,7 @@ import {
   loadCustomTemplates,
   saveCustomTemplate,
 } from "../lib/customTemplates";
-import { describeFilters, type QuizFilters } from "../lib/filters";
+import { describeFilters, hasEnoughTags, type QuizFilters } from "../lib/filters";
 import { TEMPLATES, type Template } from "../lib/templates";
 import { QuizBuilder } from "./QuizBuilder";
 
@@ -35,13 +35,18 @@ export function StartScreen({
 
   const allTemplates = [...TEMPLATES, ...customTemplates];
 
+  // Presets may use fewer tags than MIN_INCLUDE_TAGS on purpose (see
+  // templates.ts) -- the rule only bites once you've diverged from one, which
+  // is what clears templateId.
+  const tooFewTags = templateId === null && !hasEnoughTags(filters);
+
   useHotkeys([
     {
       keys: "Enter",
       label: loading ? "starting…" : "start the round",
       group: "starting a round",
       run: onStart,
-      enabled: !loading,
+      enabled: !loading && !tooFewTags,
     },
     {
       keys: "b",
@@ -172,8 +177,8 @@ export function StartScreen({
             <button
               type="button"
               onClick={onStart}
-              disabled={loading}
-              className="cursor-pointer rounded-2xl bg-surface px-8 py-3.5 text-base font-medium text-text shadow-sm transition hover:bg-accent hover:text-bg active:scale-[0.98] disabled:cursor-wait disabled:opacity-50 disabled:hover:bg-surface disabled:hover:text-text"
+              disabled={loading || tooFewTags}
+              className={`cursor-pointer rounded-2xl bg-surface px-8 py-3.5 text-base font-medium text-text shadow-sm transition hover:bg-accent hover:text-bg active:scale-[0.98] disabled:opacity-50 disabled:hover:bg-surface disabled:hover:text-text ${loading ? "disabled:cursor-wait" : "disabled:cursor-not-allowed"}`}
             >
               {loading ? "digging some up…" : "let’s go"}
             </button>
@@ -182,6 +187,12 @@ export function StartScreen({
               {filters.length} questions &middot; {describeFilters(filters)}
             </p>
           </div>
+
+          {tooFewTags && (
+            <p role="alert" className="text-base text-err">
+              pick at least 4 tags, or clear them all, before starting.
+            </p>
+          )}
 
           {error && (
             <p role="alert" className="text-base text-err">

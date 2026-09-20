@@ -1,6 +1,7 @@
 import {
   MAX_LENGTH,
   MAX_RATING,
+  MIN_INCLUDE_TAGS,
   MIN_LENGTH,
   MIN_RATING,
   clamp,
@@ -88,6 +89,12 @@ export function QuizBuilder({ filters, onChange }: Props) {
             );
           })}
         </ul>
+        {filters.include.length > 0 && filters.include.length < MIN_INCLUDE_TAGS && (
+          <p className="text-sm text-err">
+            pick at least {MIN_INCLUDE_TAGS} ({MIN_INCLUDE_TAGS - filters.include.length} more) or
+            clear them all &mdash; a couple of tags means the answer is nearly always the same one.
+          </p>
+        )}
       </fieldset>
 
       <fieldset className="space-y-3">

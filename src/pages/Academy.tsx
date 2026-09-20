@@ -13,7 +13,9 @@ import {
 } from "../lib/academy";
 import { CodeBlock } from "../components/CodeBlock";
 import { useAcademyProgress, type AcademyProgress } from "../lib/academy-progress";
+import { usePracticeProblems } from "../lib/academy-practice";
 import { useHotkeys } from "../lib/hotkeys";
+import { problemUrl } from "../lib/quiz";
 import { useScrollTop } from "../lib/scroll";
 
 const LANGUAGE_KEY = "academy-language";
@@ -154,6 +156,51 @@ function Bullets({ items }: { items: readonly string[] }) {
         </li>
       ))}
     </ul>
+  );
+}
+
+/**
+ * The tag's practice problems, low to high rating, linking straight to
+ * Codeforces. Each is picked (server-side) to carry as few other tags as
+ * possible, so the technique is what stands out in it rather than one of
+ * several.
+ */
+function Practice({ tag }: { tag: string }) {
+  const { problems, loading, error } = usePracticeProblems(tag);
+
+  if (error) {
+    return (
+      <Section title="practice these">
+        <p className="text-sm text-err">{error}</p>
+      </Section>
+    );
+  }
+  if (!loading && problems.length === 0) return null;
+
+  return (
+    <Section title="practice these">
+      {loading ? (
+        <p className="text-sm text-sub">loading&hellip;</p>
+      ) : (
+        <ul className="space-y-2.5">
+          {problems.map((problem) => (
+            <li key={problem.id}>
+              <a
+                href={problemUrl(problem)}
+                target="_blank"
+                rel="noreferrer"
+                className="flex items-baseline justify-between gap-3 text-sm text-text transition-colors hover:text-accent"
+              >
+                <span className="min-w-0 flex-1 truncate">
+                  {problem.id} &middot; {problem.title}
+                </span>
+                <span className="shrink-0 text-sub">{problem.rating}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Section>
   );
 }
 
@@ -364,6 +411,7 @@ function ArticleBody({ article, progress }: { article: Article; progress: Academ
           <Section title="where it goes wrong">
             <Bullets items={article.pitfalls} />
           </Section>
+          <Practice tag={article.tag} />
         </aside>
       </div>
 

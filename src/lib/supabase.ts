@@ -93,3 +93,20 @@ export async function fetchProblemsByIds(ids: string[]): Promise<Problem[]> {
   const byId = new Map((data ?? []).map((problem) => [problem.id, problem as Problem]));
   return ids.map((id) => byId.get(id)).filter((problem): problem is Problem => Boolean(problem));
 }
+
+/** Enough of a problem to link to it and show its rating, in an academy "practice these" list. */
+export type AcademyProblem = Pick<
+  Problem,
+  "id" | "contest_id" | "problem_index" | "title" | "rating"
+>;
+
+/**
+ * Practice problems for one academy tag, low to high rating (see
+ * academy_practice_problems), each picked to carry as few other tags as
+ * possible so the technique stays recognisable in it.
+ */
+export async function fetchAcademyPracticeProblems(tag: string): Promise<AcademyProblem[]> {
+  const { data, error } = await supabase.rpc("academy_practice_problems", { p_tag: tag });
+  if (error) throw new Error(`Could not load practice problems: ${error.message}`);
+  return (data ?? []) as AcademyProblem[];
+}
